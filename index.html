@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>history.scrollRestoration = 'manual'; window.scrollTo(0,0);</script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clarity Productions — Cinematic AI Studio | Irvine, CA</title>
+  <meta name="description" content="Cinematic AI video, ad scripts, web development, branding, and consulting for OC/LA businesses. Clarity Productions LLC, Irvine CA."/>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Montserrat:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"/>
+
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+  <style>
+    /* ── VARIABLES ── */
+    :root {
+      --c-black:  #141414;
+      --c-white:  #ffffff;
+      --c-bg:     #f0ebe3;
+      --c-gold:   #C9A84C;
+      --c-gold-l: #E2C06A;
+      --z-cover:  9999;
+      --z-nav:    200;
+      --z-menu:   300;
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: var(--c-black);
+      color: var(--c-black);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cur-dot {
+      position: fixed; width: 7px; height: 7px;
+      background: #fff; border-radius: 50%;
+      pointer-events: none; z-index: 10001;
+      transform: translate(-50%,-50%);
+      mix-blend-mode: difference;
+    }
+    #cur-ring {
+      position: fixed; width: 30px; height: 30px;
+      border: 1px solid rgba(255,255,255,0.45); border-radius: 50%;
+      pointer-events: none; z-index: 10000;
+      transform: translate(-50%,-50%);
+      mix-blend-mode: difference;
+      transition: width .2s, height .2s;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    .grain { position: relative; }
+    .grain::after {
+      content: ''; position: absolute; inset: 0;
+      pointer-events: none; z-index: 5;
+      opacity: 0.32;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ════════════════════════════════════════════
+       HERO — 300vh so scroll drives pin animation
+    ════════════════════════════════════════════ */
+    .hero { position: relative; height: 300vh; }
+
+    .hero-sticky {
+      position: sticky; top: 0;
+      height: 100vh; overflow: hidden;
+    }
+
+    /* Background video — clipped to badge window; JS expands clip as badge scales */
+    #hero-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      clip-path: inset(50% 50%); /* starts invisible — JS will expand via getBoundingClientRect */
+      will-change: clip-path;
+    }
+
+    /* Black cover over the video */
+    #cover {
+      position: absolute; inset: 0;
+      background: var(--c-black);
+      z-index: 2;
+      will-change: opacity;
+    }
+
+    /* CLARITY badge — film-slate shape, centered.
+       KEY ANTI-PIXELATION TRICK: font renders at 45rem (720px).
+       We scale DOWN from 0.1→1.0 so the text is never upsampled — always crisp. */
+    #clarity-badge {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.1);
+      transform-origin: center center;
+      font-size: 45rem;          /* master em unit — everything below is relative to this */
+      z-index: 3;
+      will-change: transform, opacity;
+    }
+
+    .badge-inner {
+      position: relative;
+      padding: 0.34em 0.68em;
+      /* em units scale with font-size so proportions stay correct at every scale */
+      border-radius: 0.055em;
+      border: 0.025em solid rgba(255,255,255,0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.12em;
+      background: transparent;
+    }
+
+    .badge-word {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1em;            /* = 45rem from parent */
+      font-weight: 700;
+      letter-spacing: .42em;
+      color: var(--c-white);
+      text-transform: uppercase;
+      line-height: 1;
+      display: block;
+    }
+
+    .badge-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.12em;         /* 0.12 × 45rem = 5.4rem → at scale(0.1) ≈ 8.6px visual */
+      letter-spacing: .22em;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+    }
+
+    /* Scroll hint */
+    #scroll-hint {
+      position: absolute; bottom: 44px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      color: rgba(255,255,255,0.4);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .58rem; letter-spacing: .22em;
+      text-transform: uppercase;
+      animation: hint 2.2s ease-in-out infinite;
+      will-change: opacity, transform;
+    }
+    .hint-line {
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.4));
+    }
+    @keyframes hint {
+      0%,100% { opacity: .4; transform: translateX(-50%) translateY(0); }
+      50%      { opacity: 1;  transform: translateX(-50%) translateY(-5px); }
+    }
+
+    /* ════════════════════════════════════════════
+       FIXED HEADER
+    ════════════════════════════════════════════ */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0;
+      padding: 1.2rem 1.6rem;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: var(--z-nav);
+      mix-blend-mode: difference;
+      pointer-events: none;
+    }
+    .site-header > * { pointer-events: all; }
+
+    /* Small logo badge — hidden until scroll reaches 55% */
+    .hdr-logo {
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity .4s, transform .4s;
+    }
+    .hdr-logo.show { opacity: 1; transform: translateY(0); }
+
+    .hdr-badge {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .95rem; font-weight: 700;
+      letter-spacing: .38em;
+      color: var(--c-white);
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.75);
+      padding: 5px 13px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+      display: block;
+    }
+
+    /* Hamburger */
+    .nav-btn {
+      background: none; border: none;
+      display: flex; flex-direction: column; gap: 6px;
+      cursor: none; padding: 4px;
+    }
+    .nav-btn span {
+      display: block; width: 28px; height: 1.5px;
+      background: var(--c-white);
+      transition: transform .35s, opacity .35s;
+    }
+    .nav-btn.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .nav-btn.open span:nth-child(2) { opacity: 0; }
+    .nav-btn.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* ════════════════════════════════════════════
+       MENU OVERLAY
+    ════════════════════════════════════════════ */
+    #nav-menu {
+      position: fixed; inset: 0;
+      background: var(--c-black);
+      z-index: var(--z-menu);
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 80px 10vw;
+      transform: translateX(100%);
+      transition: transform .55s cubic-bezier(.77,0,.175,1);
+    }
+    #nav-menu.open { transform: translateX(0); }
+
+    .menu-links {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 0;
+      margin-bottom: 56px;
+    }
+    .menu-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      font-weight: 700; letter-spacing: .01em;
+      text-transform: uppercase;
+      color: var(--c-white);
+      text-decoration: none;
+      line-height: 1.05;
+      transition: color .2s, padding-left .2s;
+      display: block;
+    }
+    .menu-links a:hover { color: var(--c-gold); padding-left: 12px; }
+
+    .menu-meta {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 28px;
+      display: flex; gap: 48px; flex-wrap: wrap;
+    }
+    .meta-block { display: flex; flex-direction: column; gap: 4px; }
+    .meta-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+    .meta-val {
+      font-size: .9rem; color: var(--c-white);
+    }
+    .meta-val a { color: inherit; text-decoration: none; transition: color .2s; }
+    .meta-val a:hover { color: var(--c-gold); }
+
+    /* ════════════════════════════════════════════
+       MAIN SITE — cream background
+    ════════════════════════════════════════════ */
+    #site { position: relative; z-index: 10; }
+
+    /* ── HEADLINE SECTION ── */
+    .hl-section {
+      background: var(--c-bg);
+      padding: clamp(90px, 13vw, 180px) clamp(24px, 6vw, 80px) clamp(70px, 10vw, 130px);
+    }
+
+    .hl-words {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0;
+      line-height: 0.92;
+    }
+
+    .hl-big {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(5.5rem, 14vw, 13rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -.01em;
+      color: var(--c-black);
+    }
+
+    .hl-sep {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 300;
+      color: rgba(20,20,20,0.22);
+      margin: 0 0.12em;
+      align-self: center;
+    }
+
+    .hl-script {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5rem, 13vw, 12rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--c-gold);
+      letter-spacing: -.01em;
+    }
+
+    .hl-tagline {
+      margin-top: 44px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .73rem; letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(20,20,20,0.42);
+      line-height: 2;
+      max-width: 500px;
+    }
+
+    /* ── REVEAL animation ── */
+    .reveal {
+      opacity: 0; transform: translateY(26px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+    .reveal.vis { opacity: 1; transform: none; }
+
+    /* ── SERVICES CAROUSEL ── */
+    .carousel-section {
+      background: var(--c-black);
+      padding: clamp(60px, 8vw, 100px) 0 clamp(60px, 8vw, 100px);
+    }
+
+    .carousel-hdr {
+      padding: 0 clamp(24px, 6vw, 80px);
+      margin-bottom: 44px;
+      display: flex; align-items: baseline; justify-content: space-between;
+    }
+    .carousel-hdr h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--c-white);
+    }
+    .carousel-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .65rem; letter-spacing: .15em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+    }
+
+    /* Swiper */
+    .svc-swiper {
+      padding-left: clamp(24px, 6vw, 80px) !important;
+      overflow: visible !important;
+    }
+    .svc-swiper .swiper-wrapper { overflow: visible; }
+    .swiper-slide { width: 340px !important; flex-shrink: 0; }
+
+    .svc-card {
+      position: relative;
+      height: 520px;
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px 28px;
+      transition: transform .35s ease;
+    }
+    .svc-card:hover { transform: translateY(-6px); }
+
+    .svc-card-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+    }
+    .svc-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.06) 60%);
+    }
+    .svc-card-body { position: relative; z-index: 2; }
+
+    .svc-tags {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .svc-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .67rem; letter-spacing: .06em;
+      color: var(--c-white);
+      border: 1px solid var(--c-gold);
+      border-radius: 2rem;
+      padding: 5px 14px;
+      text-decoration: none;
+      transition: background .2s, color .2s;
+      white-space: nowrap; cursor: none;
+    }
+    .svc-tag:hover { background: var(--c-gold); color: var(--c-black); }
+
+    .svc-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .03em;
+      color: var(--c-white); line-height: 1.1;
+      margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .svc-arrow {
+      font-size: 1.3rem; color: var(--c-gold);
+      transition: transform .25s;
+    }
+    .svc-card:hover .svc-arrow { transform: translateX(5px); }
+
+    .svc-price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem; letter-spacing: .12em;
+      color: var(--c-gold); text-transform: uppercase;
+    }
+
+    /* Scrollbar */
+    .swiper-scrollbar {
+      background: rgba(255,255,255,0.08) !important;
+      height: 1.5px !important;
+      margin: 36px clamp(24px,6vw,80px) 0 !important;
+      position: relative !important; bottom: auto !important;
+      left: 0 !important; width: calc(100% - clamp(48px,12vw,160px)) !important;
+      display: block !important;
+    }
+    .swiper-scrollbar-drag { background: var(--c-gold) !important; border-radius: 0 !important; }
+
+    /* ── BRAND TICKER ── */
+    .ticker-section {
+      background: var(--c-bg);
+      border-top: 1px solid rgba(20,20,20,0.12);
+      border-bottom: 1px solid rgba(20,20,20,0.12);
+      overflow: hidden;
+      padding: 26px 0;
+    }
+    .ticker-track {
+      display: inline-flex;
+      animation: tickerAnim 32s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes tickerAnim {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem; letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(20,20,20,0.45);
+      padding: 0 36px;
+      display: flex; align-items: center; gap: 36px;
+    }
+    .ticker-item::after { content: '◆'; font-size: .38rem; color: var(--c-gold); }
+    .ticker-logo {
+      width: 20px; height: 20px; object-fit: contain;
+      filter: grayscale(1) brightness(0.4);
+      flex-shrink: 0; display: block;
+    }
+    .ticker-sep {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .52rem; letter-spacing: .32em; text-transform: uppercase;
+      color: var(--c-gold); white-space: nowrap;
+      padding: 0 12px; flex-shrink: 0;
+    }
+
+    /* ── PRICING GRID ── */
+    .pricing-section {
+      background: var(--c-bg);
+      padding: clamp(80px,10vw,140px) clamp(24px,6vw,80px);
+    }
+
+    .sec-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .63rem; letter-spacing: .25em;
+      text-transform: uppercase; color: var(--c-gold);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .sec-eyebrow::before {
+      content: ''; display: block;
+      width: 28px; height: 1px; background: var(--c-gold);
+    }
+    .sec-h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2.5rem,5vw,4.5rem);
+      font-weight: 800; text-transform: uppercase;
+      color: var(--c-black); line-height: 1;
+      margin-bottom: 16px;
+    }
+    .sec-sub {
+      font-size: .95rem;
+      color: rgba(20,20,20,0.52);
+      max-width: 480px; line-height: 1.75;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+      gap: 1px;
+      background: rgba(20,20,20,0.1);
+      border: 1px solid rgba(20,20,20,0.1);
+      margin-top: 56px;
+    }
+    .price-card {
+      background: var(--c-bg);
+      padding: 36px 28px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: background .2s;
+    }
+    .price-card:hover { background: rgba(20,20,20,0.04); }
+    .pc-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--c-gold);
+    }
+    .pc-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.25rem; font-weight: 700;
+      letter-spacing: .03em; text-transform: uppercase;
+      color: var(--c-black);
+    }
+    .pc-desc {
+      font-size: .88rem;
+      color: rgba(20,20,20,0.55);
+      line-height: 1.7;
+    }
+    .pc-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--c-black); margin-top: 6px;
+    }
+    .pc-price small {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .1em;
+      color: rgba(20,20,20,0.38); margin-left: 6px;
+    }
+
+    /* ── CONTACT SECTION ── */
+    .contact-section {
+      background: var(--c-black);
+      padding: clamp(80px,12vw,160px) clamp(24px,6vw,80px);
+    }
+
+    .contact-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .65rem; letter-spacing: .25em;
+      text-transform: uppercase; color: var(--c-gold);
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .contact-eyebrow::before {
+      content: ''; display: block;
+      width: 32px; height: 1px; background: var(--c-gold);
+    }
+    .contact-h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3rem,8vw,7rem);
+      font-weight: 800; text-transform: uppercase;
+      letter-spacing: .01em;
+      color: var(--c-white); line-height: 0.95;
+      margin-bottom: 60px;
+    }
+
+    .contact-body {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 56px;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 28px; }
+    .ci-row { display: flex; flex-direction: column; gap: 5px;
+      padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .ci-row:last-child { border-bottom: none; }
+    .ci-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .2em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+    }
+    .ci-val { font-size: .95rem; color: var(--c-white); }
+    .ci-val a { color: inherit; text-decoration: none; transition: color .2s; }
+    .ci-val a:hover { color: var(--c-gold); }
+
+    .contact-form { display: flex; flex-direction: column; gap: 18px; }
+    .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .cf-group { display: flex; flex-direction: column; gap: 7px; }
+    .cf-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .58rem; letter-spacing: .18em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+    }
+    .cf-input, .cf-select, .cf-textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--c-white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: .9rem; padding: 13px 16px;
+      outline: none; width: 100%;
+      transition: border-color .2s;
+    }
+    .cf-input::placeholder, .cf-textarea::placeholder { color: rgba(255,255,255,0.2); }
+    .cf-input:focus, .cf-select:focus, .cf-textarea:focus { border-color: rgba(201,168,76,0.5); }
+    .cf-textarea { min-height: 110px; resize: vertical; }
+    .cf-select { cursor: none; appearance: none; }
+    .btn-send {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .7rem; letter-spacing: .15em;
+      text-transform: uppercase;
+      background: var(--c-gold); color: var(--c-black);
+      border: none; padding: 16px 40px;
+      cursor: none; align-self: flex-start;
+      transition: background .2s;
+    }
+    .btn-send:hover { background: var(--c-gold-l); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--c-black);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 28px clamp(24px,6vw,80px);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+    }
+    .ft-badge {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .9rem; font-weight: 700;
+      letter-spacing: .38em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 11px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+    }
+    .ft-copy {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .58rem; letter-spacing: .1em;
+      color: rgba(255,255,255,0.22);
+    }
+    .ft-links { display: flex; gap: 22px; list-style: none; }
+    .ft-links a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .58rem; letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3); text-decoration: none;
+      transition: color .2s;
+    }
+    .ft-links a:hover { color: var(--c-gold); }
+
+    /* ── SERVICE TILE INLAY HOVER ─────────────────────────── */
+    .svc-price { display: none; }
+    .pc-price  { display: none; }
+    .price-card { cursor: none; }
+    .price-card:hover { background: rgba(20,20,20,0.06); cursor: none; }
+
+    .svc-inlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(5,5,5,0.94);
+      backdrop-filter: blur(10px);
+      padding: 20px 24px 22px;
+      transform: translateY(100%);
+      transition: transform .38s cubic-bezier(.77,0,.175,1);
+      z-index: 4;
+      border-top: 1px solid rgba(201,168,76,0.22);
+    }
+    .svc-card:hover .svc-inlay { transform: translateY(0); }
+    .svc-inlay-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .52rem; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--c-gold); margin-bottom: 11px;
+    }
+    .svc-inlay-btns { display: flex; flex-direction: column; gap: 6px; }
+    .svc-inlay-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .65rem; letter-spacing: .05em;
+      color: rgba(255,255,255,0.68); text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.11);
+      padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background .2s, border-color .2s, color .2s;
+      cursor: none;
+    }
+    .svc-inlay-btn:hover { background: var(--c-gold); color: var(--c-black); border-color: var(--c-gold); }
+    .svc-inlay-btn::after { content: '→'; opacity: 0.45; font-size: .78em; }
+    .svc-inlay-btn:hover::after { opacity: 1; }
+
+    /* ══════════════════════════════════════════════════════
+       SERVICE DETAIL PAGE  (full-screen overlay)
+    ══════════════════════════════════════════════════════ */
+    .svc-page {
+      position: fixed; inset: 0; z-index: 600;
+      transform: translateY(100%);
+      transition: transform .6s cubic-bezier(.77,0,.175,1);
+      display: flex; flex-direction: column;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .svc-page.open { transform: translateY(0); }
+
+    .svc-pg-bar {
+      background: var(--c-black);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 13px clamp(18px,4vw,56px);
+      display: flex; align-items: center; gap: 16px;
+      flex-shrink: 0; z-index: 10;
+    }
+    .svc-pg-back {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); background: none; border: none;
+      cursor: none; padding: 0; transition: color .2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .svc-pg-back::before { content: '←'; }
+    .svc-pg-back:hover { color: var(--c-gold); }
+    .svc-pg-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .92rem; font-weight: 700; letter-spacing: .38em;
+      text-transform: uppercase; color: var(--c-white);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 5px 13px; border-radius: 4px;
+      margin-right: auto;
+    }
+    .svc-layout-switcher { display: flex; gap: 3px; }
+    .svc-layout-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .57rem; letter-spacing: .14em; text-transform: uppercase;
+      padding: 6px 14px; background: none;
+      border: 1px solid rgba(255,255,255,0.13); color: rgba(255,255,255,0.32);
+      cursor: none; transition: all .2s; border-radius: 3px;
+    }
+    .svc-layout-btn.active { background: var(--c-gold); color: var(--c-black); border-color: var(--c-gold); }
+
+    .svc-layout { display: none; flex: 1; overflow: hidden; }
+    .svc-layout.active { display: flex; }
+
+    /* ── Layout A — Dark sidebar ── */
+    .svc-lay-a { background: #0e0e0e; flex-direction: row; }
+    .svc-lay-a-nav {
+      width: 192px; flex-shrink: 0;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      padding: 28px 0; display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+    .svc-lay-a-nav-item {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .59rem; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(255,255,255,0.26); text-decoration: none;
+      padding: 12px 22px;
+      border-left: 2px solid transparent;
+      transition: color .2s, border-color .2s, background .2s;
+      cursor: none; display: block;
+    }
+    .svc-lay-a-nav-item:hover { color: rgba(255,255,255,0.68); background: rgba(255,255,255,0.03); }
+    .svc-lay-a-nav-item.active { color: var(--c-gold); border-left-color: var(--c-gold); background: rgba(201,168,76,0.05); }
+    .svc-lay-a-content {
+      flex: 1; overflow-y: auto;
+      padding: 0 clamp(22px,5vw,72px) 80px;
+      scroll-behavior: smooth;
+    }
+    .svc-cat-section {
+      padding-top: 52px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 52px;
+    }
+    .svc-cat-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .56rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--c-gold); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .svc-cat-eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--c-gold); }
+    .svc-cat-h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2rem,3.8vw,3.4rem); font-weight: 800;
+      text-transform: uppercase; letter-spacing: .02em;
+      color: var(--c-white); line-height: 1; margin-bottom: 28px;
+    }
+    .svc-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1px; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .svc-service-card {
+      background: #0e0e0e; padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 7px;
+      transition: background .2s;
+    }
+    .svc-service-card:hover { background: rgba(255,255,255,0.025); }
+    .svc-sc-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .03em; color: var(--c-white);
+    }
+    .svc-sc-desc { font-size: .82rem; color: rgba(255,255,255,0.38); line-height: 1.65; }
+    .svc-sc-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .56rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--c-gold); margin-top: 3px;
+    }
+    .svc-sc-cta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .57rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--c-gold); background: none;
+      border: 1px solid rgba(201,168,76,0.28); padding: 7px 14px;
+      cursor: none; margin-top: 7px; align-self: flex-start;
+      transition: background .2s, color .2s; text-decoration: none;
+    }
+    .svc-sc-cta:hover { background: var(--c-gold); color: var(--c-black); }
+
+    /* ── Layout B — Cream stacked ── */
+    .svc-lay-b { background: #f0ebe3; flex-direction: column; }
+    .svc-lay-b-topnav {
+      background: #f0ebe3;
+      border-bottom: 1px solid rgba(20,20,20,0.10);
+      padding: 0 clamp(18px,4vw,56px);
+      display: flex; gap: 0; overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .svc-lay-b-topnav::-webkit-scrollbar { display: none; }
+    .svc-lay-b-tab {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .58rem; letter-spacing: .15em; text-transform: uppercase;
+      color: rgba(20,20,20,0.36); background: none; border: none;
+      padding: 16px 18px; cursor: none; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .svc-lay-b-tab:hover { color: var(--c-black); }
+    .svc-lay-b-tab.active { color: var(--c-black); border-bottom-color: var(--c-black); }
+    .svc-lay-b-scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+    .svc-b-section { border-bottom: 1px solid rgba(20,20,20,0.07); }
+    .svc-b-header {
+      background: var(--c-black); padding: 38px clamp(18px,4vw,56px) 30px;
+    }
+    .svc-b-h-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .57rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--c-gold); margin-bottom: 8px;
+    }
+    .svc-b-h-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2.2rem,4.5vw,3.8rem); font-weight: 800;
+      text-transform: uppercase; color: var(--c-white); line-height: 1;
+    }
+    .svc-b-body { background: var(--c-bg); padding: 0 clamp(18px,4vw,56px); }
+    .svc-b-row {
+      display: flex; align-items: flex-start; gap: 22px;
+      padding: 20px 0; border-bottom: 1px solid rgba(20,20,20,0.07);
+    }
+    .svc-b-row:last-child { border-bottom: none; }
+    .svc-b-row-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .03em; color: var(--c-black); line-height: 1.1;
+      min-width: 200px; flex-shrink: 0;
+    }
+    .svc-b-row-desc { font-size: .83rem; color: rgba(20,20,20,0.50); line-height: 1.7; flex: 1; }
+    .svc-b-row-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .55rem; letter-spacing: .11em; text-transform: uppercase;
+      color: var(--c-gold); flex-shrink: 0; padding-top: 3px;
+      white-space: nowrap; min-width: 72px; text-align: right;
+    }
+    .svc-b-row-cta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .57rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: 8px 18px; background: var(--c-black); color: var(--c-white);
+      text-decoration: none; flex-shrink: 0;
+      transition: background .2s; cursor: none;
+    }
+    .svc-b-row-cta:hover { background: var(--c-gold); color: var(--c-black); }
+
+    @media (max-width: 640px) {
+      .svc-lay-a-nav { display: none; }
+      .svc-b-row { flex-wrap: wrap; }
+      .svc-b-row-name { min-width: 100%; }
+      .svc-b-row-time { min-width: auto; }
+    }
+
+    /* ════════════════════════════════════════════
+       CAMERA SECTION
+    ════════════════════════════════════════════ */
+    .cam-section {
+      background: var(--c-black);
+      padding: 100px clamp(24px,6vw,80px) 100px;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .cam-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .62rem; letter-spacing: .28em;
+      text-transform: uppercase; color: var(--c-gold);
+      margin-bottom: 14px;
+    }
+    .cam-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2.6rem, 5vw, 4.5rem);
+      font-weight: 800; text-transform: uppercase;
+      letter-spacing: .04em; color: var(--c-white);
+      line-height: 1; margin-bottom: 6px;
+    }
+    .cam-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .62rem; letter-spacing: .18em;
+      color: rgba(255,255,255,0.28); text-transform: uppercase;
+      margin-bottom: 44px;
+    }
+    .cam-wrap {
+      display: flex;
+      gap: 10px;
+      max-width: 1300px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+    .cam-panel { position: relative; flex: 1; min-width: 0; }
+    #cam-canvas, #pov-canvas { display: block; cursor: crosshair; width: 100%; }
+    .cam-scanlines {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 2px,
+        rgba(0,0,0,0.10) 2px, rgba(0,0,0,0.10) 4px
+      );
+      pointer-events: none; z-index: 2;
+    }
+    .cam-hint {
+      display: block; text-align: center; margin-top: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .52rem; letter-spacing: .20em;
+      color: rgba(255,255,255,0.20); text-transform: uppercase;
+      white-space: nowrap; transition: opacity .5s;
+    }
+    #cam-mode {
+      display: block; text-align: center; margin-top: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .48rem; letter-spacing: .16em;
+      color: rgba(201,168,76,0.42); text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Screen shake */
+    @keyframes screen-shake {
+      0%,100% { transform: translate(0,0) rotate(0); }
+      10%  { transform: translate(-4px, 2px) rotate(-.4deg); }
+      25%  { transform: translate(4px, -3px) rotate(.5deg); }
+      40%  { transform: translate(-3px, 4px) rotate(-.3deg); }
+      55%  { transform: translate(3px, -1px) rotate(.3deg); }
+      70%  { transform: translate(-2px, 3px) rotate(-.2deg); }
+      85%  { transform: translate(2px, -2px) rotate(.2deg); }
+    }
+    body.shaking { animation: screen-shake .45s ease-in-out; }
+
+    /* Retro error popups */
+    .retro-error {
+      position: fixed;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem; letter-spacing: .1em;
+      color: #0f0; background: rgba(0,10,0,0.9);
+      border: 1px solid #0f0;
+      padding: 6px 13px;
+      pointer-events: none; z-index: 9900;
+      white-space: nowrap;
+      animation: err-fly 1.1s ease-out forwards;
+    }
+    .retro-error.amber { color: #fa0; border-color: #fa0; background: rgba(10,8,0,0.9); }
+    .retro-error.red   { color: #f33; border-color: #f33; background: rgba(10,0,0,0.9); }
+    .retro-error.white { color: #fff; border-color: rgba(255,255,255,0.5); background: rgba(5,5,5,0.9); }
+    @keyframes err-fly {
+      0%   { opacity: 1; transform: translateY(0)    skewX(0); }
+      15%  { transform: translateY(-3px) skewX(-3deg); }
+      40%  { opacity: 1; transform: translateY(2px)  skewX(1deg); }
+      75%  { opacity: .7; }
+      100% { opacity: 0; transform: translateY(-28px) skewX(4deg); }
+    }
+    /* Full-screen glitch overlay flash */
+    #glitch-flash {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 8000;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(255,0,0,0.06) 3px, rgba(255,0,0,0.06) 4px
+      );
+      transition: opacity .08s;
+    }
+    #glitch-flash.on { opacity: 1; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .swiper-slide { width: 290px !important; }
+      .contact-body { grid-template-columns: 1fr; gap: 44px; }
+      .cf-row { grid-template-columns: 1fr; }
+      .hl-words { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO  (300vh — scroll drives badge scale + cover fade)
+═══════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-sticky">
+
+    <!-- ⚠️  REPLACE THIS SOURCE with your actual demo reel MP4 -->
+    <video id="hero-video" autoplay muted loop playsinline>
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    </video>
+
+    <!-- Black cover (fades as user scrolls) -->
+    <div id="cover"></div>
+
+    <!-- CLARITY film-slate badge (scales as user scrolls) -->
+    <div id="clarity-badge">
+      <div class="badge-inner">
+        <span class="badge-word">Clarity</span>
+        <span class="badge-sub">Productions · Irvine CA</span>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div id="scroll-hint">
+      <div class="hint-line"></div>
+      Scroll
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FIXED HEADER  (mix-blend-mode: difference)
+═══════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <a class="hdr-logo" id="hdr-logo" href="#site">
+    <div class="hdr-badge">Clarity</div>
+  </a>
+  <button class="nav-btn" id="nav-btn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MENU OVERLAY
+═══════════════════════════════════════════════════════════ -->
+<div id="nav-menu">
+  <ul class="menu-links">
+    <li><a href="#services" class="menu-link">Services</a></li>
+    <li><a href="#pricing"  class="menu-link">Pricing</a></li>
+    <li><a href="#contact"  class="menu-link">Contact</a></li>
+  </ul>
+  <div class="menu-meta">
+    <div class="meta-block">
+      <span class="meta-label">Email</span>
+      <span class="meta-val"><a href="mailto:Clairmont425@gmail.com">Clairmont425@gmail.com</a></span>
+    </div>
+    <div class="meta-block">
+      <span class="meta-label">Phone</span>
+      <span class="meta-val"><a href="tel:4252990029">(425) 299-0029</a></span>
+    </div>
+    <div class="meta-block">
+      <span class="meta-label">Location</span>
+      <span class="meta-val">Irvine, California</span>
+    </div>
+    <div class="meta-block">
+      <span class="meta-label">Portfolio</span>
+      <span class="meta-val"><a href="https://clairmontmedia.com" target="_blank">clairmontmedia.com</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN SITE CONTENT  (cream background)
+═══════════════════════════════════════════════════════════ -->
+<div id="site">
+
+  <!-- HEADLINE ──────────────────────────────────────── -->
+  <section class="hl-section grain">
+    <div class="hl-words reveal">
+      <span class="hl-big">Design</span>
+      <span class="hl-sep">&thinsp;|&thinsp;</span>
+      <span class="hl-big">Create</span>
+      <span class="hl-sep">&thinsp;|&thinsp;</span>
+      <span class="hl-script">Annihilate</span>
+    </div>
+    <p class="hl-tagline reveal">
+      Cinematic craft. AI speed. Your budget.<br>
+      Full-service creative studio — Irvine, California.
+    </p>
+  </section>
+
+  <!-- SERVICES CAROUSEL ─────────────────────────────── -->
+  <section class="carousel-section" id="services">
+    <div class="carousel-hdr">
+      <h2 class="reveal">What We Do</h2>
+      <span class="carousel-count">08 Services</span>
+    </div>
+
+    <div class="swiper svc-swiper">
+      <div class="swiper-wrapper">
+
+        <!-- 1 — Affiliate-UGC (NEW hero offer) -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="affiliate-ugc">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#1a0420 0%,#5a1140 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">TikTok Shop</span>
+                <span class="svc-tag">UGC Ads</span>
+                <span class="svc-tag">Commission</span>
+              </div>
+              <div class="svc-title">Affiliate-UGC Engine <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 — Personal Branding (NEW hero offer) -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="personal-branding">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#04141a 0%,#0f4a52 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Résumé</span>
+                <span class="svc-tag">Profile Hub</span>
+                <span class="svc-tag">Get Hired</span>
+              </div>
+              <div class="svc-title">Personal Brand Hub <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 — AI Video -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="ai-video">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#05101e 0%,#112a4a 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">AI Video</span>
+                <span class="svc-tag">Kling AI</span>
+                <span class="svc-tag">Veo3</span>
+              </div>
+              <div class="svc-title">Cinematic AI Video <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 — Scripts & Copy -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="scripts">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#111111 0%,#2e2e2e 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Copywriting</span>
+                <span class="svc-tag">Scripts</span>
+                <span class="svc-tag">Documents</span>
+              </div>
+              <div class="svc-title">Ad Scripts &amp; Documentation <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 — Reference Shoots -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="reference">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#2a1500 0%,#7a5500 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Photo</span>
+                <span class="svc-tag">Reference</span>
+                <span class="svc-tag">On-Location</span>
+              </div>
+              <div class="svc-title">AI Reference Shoots <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 — AI Consulting -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="consulting">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#090f1a 0%,#142635 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Consulting</span>
+                <span class="svc-tag">AI Strategy</span>
+                <span class="svc-tag">Training</span>
+              </div>
+              <div class="svc-title">AI Consulting <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 — Branding & Growth -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="branding">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#140822 0%,#3a1060 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Branding</span>
+                <span class="svc-tag">SEO</span>
+                <span class="svc-tag">Business Docs</span>
+              </div>
+              <div class="svc-title">Branding &amp; Growth <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 — Web & App Dev -->
+        <div class="swiper-slide">
+          <div class="svc-card" data-cat="web">
+            <div class="svc-card-bg" style="background:linear-gradient(145deg,#001408 0%,#003d18 100%);"></div>
+            <div class="svc-card-overlay"></div>
+            <div class="svc-card-body">
+              <div class="svc-tags">
+                <span class="svc-tag">Web Design</span>
+                <span class="svc-tag">App Dev</span>
+                <span class="svc-tag">iOS &amp; Android</span>
+              </div>
+              <div class="svc-title">Web &amp; App Dev <span class="svc-arrow">→</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /swiper-wrapper -->
+    </div><!-- /swiper -->
+    <div class="swiper-scrollbar"></div>
+  </section>
+
+  <!-- SERVICE DETAIL PAGE (fixed overlay) ─────────────── -->
+  <div id="svc-page" class="svc-page" aria-hidden="true">
+
+    <!-- top bar -->
+    <div class="svc-pg-bar">
+      <button class="svc-pg-back" onclick="closeSvcPage()">Back</button>
+      <div class="svc-pg-logo">CLARITY</div>
+      <div class="svc-layout-switcher">
+        <button class="svc-layout-btn active" data-lay="a" onclick="switchLayout('a')">Studio</button>
+        <button class="svc-layout-btn"        data-lay="b" onclick="switchLayout('b')">Agency</button>
+      </div>
+    </div>
+
+    <!-- ── LAYOUT A: Dark sidebar ── -->
+    <div id="svc-lay-a" class="svc-layout svc-lay-a active">
+      <nav class="svc-lay-a-nav" id="lay-a-nav">
+        <a class="svc-lay-a-nav-item" href="#la-affiliate-ugc"    onclick="scrollToSection('lay-a-content','la-affiliate-ugc')">Affiliate-UGC</a>
+        <a class="svc-lay-a-nav-item" href="#la-personal-branding" onclick="scrollToSection('lay-a-content','la-personal-branding')">Personal Branding</a>
+        <a class="svc-lay-a-nav-item" href="#la-ai-video"   onclick="scrollToSection('lay-a-content','la-ai-video')">AI Video</a>
+        <a class="svc-lay-a-nav-item" href="#la-scripts"    onclick="scrollToSection('lay-a-content','la-scripts')">Scripts &amp; Copy</a>
+        <a class="svc-lay-a-nav-item" href="#la-reference"  onclick="scrollToSection('lay-a-content','la-reference')">Reference Shoots</a>
+        <a class="svc-lay-a-nav-item" href="#la-consulting" onclick="scrollToSection('lay-a-content','la-consulting')">AI Consulting</a>
+        <a class="svc-lay-a-nav-item" href="#la-branding"   onclick="scrollToSection('lay-a-content','la-branding')">Branding &amp; Growth</a>
+        <a class="svc-lay-a-nav-item" href="#la-web"        onclick="scrollToSection('lay-a-content','la-web')">Web &amp; App Dev</a>
+      </nav>
+      <div class="svc-lay-a-content" id="lay-a-content">
+
+        <div class="svc-cat-section" id="la-affiliate-ugc">
+          <div class="svc-cat-eyebrow">01 — Affiliate-UGC</div>
+          <div class="svc-cat-h2">Affiliate-UGC Engine <span style="font-size:.5em;vertical-align:middle;color:var(--c-gold)">TikTok Shop</span></div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">Single UGC Ad</div><p class="svc-sc-desc">One product, one UGC video ad (script → AI presenter → video → captions), 9:16 TikTok-native.</p><div class="svc-sc-time">48–72 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Variant Pack (×3)</div><p class="svc-sc-desc">Three hook/angle variants of one product for A/B testing what converts.</p><div class="svc-sc-time">4–5 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Creator Engine</div><p class="svc-sc-desc">8 UGC ads per month across rotating commission products, with performance tracking.</p><div class="svc-sc-time">Ongoing</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Affiliate Rev-Share</div><p class="svc-sc-desc">We pick commission products, produce the ads, and run them on rev-share — no upfront cost.</p><div class="svc-sc-time">Ongoing</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-personal-branding">
+          <div class="svc-cat-eyebrow">02 — Personal Branding</div>
+          <div class="svc-cat-h2">Personal Brand Hub</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">Résumé Refresh</div><p class="svc-sc-desc">Modern, achievement-led rewrite. ATS-clean. PDF + editable doc.</p><div class="svc-sc-time">48 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Profile Hub</div><p class="svc-sc-desc">Résumé rewrite + a one-page personal website that centralizes your bio, links, work, and contact. Deployed and domain-ready.</p><div class="svc-sc-time">5–7 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Full Personal Brand</div><p class="svc-sc-desc">Profile Hub + matching social-profile copy + an AI headshot set + a 30-day content starter.</p><div class="svc-sc-time">7–10 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-ai-video">
+          <div class="svc-cat-eyebrow">03 — AI Video</div>
+          <div class="svc-cat-h2">Cinematic AI Video</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">Starter Product Video</div><p class="svc-sc-desc">Short-form product showcase. AI-generated visuals, motion graphics, VO-ready.</p><div class="svc-sc-time">48 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">AI Model + Product Shoot</div><p class="svc-sc-desc">AI model integrated with your product. Lifestyle-style video for DTC brands.</p><div class="svc-sc-time">3–5 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Real Estate Cinematic Reel</div><p class="svc-sc-desc">Property listing video with aerial-style sequences and cinematic pacing.</p><div class="svc-sc-time">72 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Social Media Ad Pack (×3)</div><p class="svc-sc-desc">Three short-form ads optimized for Meta, TikTok, and YouTube Shorts.</p><div class="svc-sc-time">5–7 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">AI Brand Film (60–90 sec)</div><p class="svc-sc-desc">Flagship brand video. Hero content for your website and paid campaigns.</p><div class="svc-sc-time">5–7 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-scripts">
+          <div class="svc-cat-eyebrow">04 — Scripts &amp; Documentation</div>
+          <div class="svc-cat-h2">Ad Scripts &amp; Documentation</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">Social Media Ad Script</div><p class="svc-sc-desc">Hook + body + CTA. Platform-optimized for paid ad performance.</p><div class="svc-sc-time">24–48 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Marketplace Ad Copy</div><p class="svc-sc-desc">Craigslist, Facebook Marketplace, OfferUp — conversion-optimized listings.</p><div class="svc-sc-time">24 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">3-Part Email Campaign</div><p class="svc-sc-desc">Welcome, nurture, and conversion emails. Written for your brand voice.</p><div class="svc-sc-time">3–5 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-reference">
+          <div class="svc-cat-eyebrow">05 — Reference Shoots</div>
+          <div class="svc-cat-h2">AI Reference Shoots</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">AI Brand Film</div><p class="svc-sc-desc">Flagship brand video built around real reference footage. Cinematic quality, AI-accelerated production.</p><div class="svc-sc-time">5–7 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Product Reference Shoot</div><p class="svc-sc-desc">3 SKUs, studio or location. Real photos for AI-gen training &amp; marketing.</p><div class="svc-sc-time">On-site</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-consulting">
+          <div class="svc-cat-eyebrow">06 — AI Consulting</div>
+          <div class="svc-cat-h2">AI Consulting</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">AI Business Audit + Report</div><p class="svc-sc-desc">Full business audit — where AI can save you time, money, and headcount.</p><div class="svc-sc-time">72 hrs</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Claude Skill Development</div><p class="svc-sc-desc">Custom Claude skills built for your business workflows — automate repetitive tasks at the prompt level.</p><div class="svc-sc-time">1–2 weeks</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Claude Tasks</div><p class="svc-sc-desc">Scheduled and triggered Claude automations running in the background for your business.</p><div class="svc-sc-time">3–5 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Claude Code &amp; Biz Dev</div><p class="svc-sc-desc">AI-assisted software and business development — prototypes, internal tools, and growth infrastructure built with Claude Code.</p><div class="svc-sc-time">Ongoing</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-branding">
+          <div class="svc-cat-eyebrow">07 — Branding &amp; Growth</div>
+          <div class="svc-cat-h2">Branding &amp; Growth</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">AI Content Strategy</div><p class="svc-sc-desc">Custom AI tools setup + 30-day content plan aligned with your goals and brand voice.</p><div class="svc-sc-time">5 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Starter Brand Identity</div><p class="svc-sc-desc">Logo, colors, typography, and a one-page brand style guide.</p><div class="svc-sc-time">5–7 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">Full Brand Reference Package</div><p class="svc-sc-desc">Product + human subject + location. Complete visual reference library paired with brand identity deliverables.</p><div class="svc-sc-time">On-site</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+        <div class="svc-cat-section" id="la-web">
+          <div class="svc-cat-eyebrow">08 — Web &amp; App Dev</div>
+          <div class="svc-cat-h2">Web &amp; App Dev</div>
+          <div class="svc-cards-grid">
+            <div class="svc-service-card"><div class="svc-sc-name">Landing Page / Web Dev</div><p class="svc-sc-desc">Custom design, mobile-first, conversion-optimized. No templates.</p><div class="svc-sc-time">7–10 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+            <div class="svc-service-card"><div class="svc-sc-name">MVP Mobile App</div><p class="svc-sc-desc">Core features only. iOS + Android. AI-assisted dev with Cursor.</p><div class="svc-sc-time">30–45 days</div><a class="svc-sc-cta" href="#contact" onclick="closeSvcPage()">Inquire →</a></div>
+          </div>
+        </div>
+
+      </div><!-- /lay-a-content -->
+    </div><!-- /svc-lay-a -->
+
+    <!-- ── LAYOUT B: Cream stacked ── -->
+    <div id="svc-lay-b" class="svc-layout svc-lay-b">
+      <nav class="svc-lay-b-topnav" id="lay-b-nav">
+        <button class="svc-lay-b-tab active" onclick="scrollToSection('lay-b-scroll','lb-affiliate-ugc')">Affiliate-UGC</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-personal-branding')">Personal Branding</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-ai-video')">AI Video</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-scripts')">Scripts</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-reference')">Reference</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-consulting')">Consulting</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-branding')">Branding</button>
+        <button class="svc-lay-b-tab" onclick="scrollToSection('lay-b-scroll','lb-web')">Web &amp; App</button>
+      </nav>
+      <div class="svc-lay-b-scroll" id="lay-b-scroll">
+
+        <div class="svc-b-section" id="lb-affiliate-ugc">
+          <div class="svc-b-header"><div class="svc-b-h-label">01 — Affiliate-UGC</div><div class="svc-b-h-title">Affiliate-UGC Engine (TikTok Shop)</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">Single UGC Ad</div><div class="svc-b-row-desc">One product, one UGC video ad (script → AI presenter → video → captions), 9:16 TikTok-native.</div><div class="svc-b-row-time">48–72 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Variant Pack (×3)</div><div class="svc-b-row-desc">Three hook/angle variants of one product for A/B testing what converts.</div><div class="svc-b-row-time">4–5 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Creator Engine</div><div class="svc-b-row-desc">8 UGC ads per month across rotating commission products, with performance tracking.</div><div class="svc-b-row-time">Ongoing</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Affiliate Rev-Share</div><div class="svc-b-row-desc">We pick commission products, produce the ads, and run them on rev-share — no upfront cost.</div><div class="svc-b-row-time">Ongoing</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-personal-branding">
+          <div class="svc-b-header"><div class="svc-b-h-label">02 — Personal Branding</div><div class="svc-b-h-title">Personal Brand Hub</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">Résumé Refresh</div><div class="svc-b-row-desc">Modern, achievement-led rewrite. ATS-clean. PDF + editable doc.</div><div class="svc-b-row-time">48 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Profile Hub</div><div class="svc-b-row-desc">Résumé rewrite + a one-page personal website centralizing bio, links, work, and contact. Deployed, domain-ready.</div><div class="svc-b-row-time">5–7 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Full Personal Brand</div><div class="svc-b-row-desc">Profile Hub + matching social-profile copy + an AI headshot set + a 30-day content starter.</div><div class="svc-b-row-time">7–10 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-ai-video">
+          <div class="svc-b-header"><div class="svc-b-h-label">03 — AI Video</div><div class="svc-b-h-title">Cinematic AI Video</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">Starter Product Video</div><div class="svc-b-row-desc">Short-form product showcase. AI-generated visuals, motion graphics, VO-ready.</div><div class="svc-b-row-time">48 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">AI Model + Product Shoot</div><div class="svc-b-row-desc">AI model integrated with your product. Lifestyle-style video for DTC brands.</div><div class="svc-b-row-time">3–5 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Real Estate Cinematic Reel</div><div class="svc-b-row-desc">Property listing video with aerial-style sequences and cinematic pacing.</div><div class="svc-b-row-time">72 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Social Media Ad Pack (×3)</div><div class="svc-b-row-desc">Three short-form ads optimized for Meta, TikTok, and YouTube Shorts.</div><div class="svc-b-row-time">5–7 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">AI Brand Film (60–90 sec)</div><div class="svc-b-row-desc">Flagship brand video. Hero content for your website and paid campaigns.</div><div class="svc-b-row-time">5–7 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-scripts">
+          <div class="svc-b-header"><div class="svc-b-h-label">04 — Scripts &amp; Documentation</div><div class="svc-b-h-title">Ad Scripts &amp; Documentation</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">Social Media Ad Script</div><div class="svc-b-row-desc">Hook + body + CTA. Platform-optimized for paid ad performance.</div><div class="svc-b-row-time">24–48 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Marketplace Ad Copy</div><div class="svc-b-row-desc">Craigslist, Facebook Marketplace, OfferUp — conversion-optimized listings.</div><div class="svc-b-row-time">24 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">3-Part Email Campaign</div><div class="svc-b-row-desc">Welcome, nurture, and conversion emails. Written for your brand voice.</div><div class="svc-b-row-time">3–5 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-reference">
+          <div class="svc-b-header"><div class="svc-b-h-label">05 — Reference Shoots</div><div class="svc-b-h-title">AI Reference Shoots</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">AI Brand Film</div><div class="svc-b-row-desc">Flagship brand video built around real reference footage. Cinematic quality, AI-accelerated production.</div><div class="svc-b-row-time">5–7 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Product Reference Shoot</div><div class="svc-b-row-desc">3 SKUs, studio or location. Real photos for AI-gen training &amp; marketing.</div><div class="svc-b-row-time">On-site</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-consulting">
+          <div class="svc-b-header"><div class="svc-b-h-label">06 — AI Consulting</div><div class="svc-b-h-title">AI Consulting</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">AI Business Audit + Report</div><div class="svc-b-row-desc">Full business audit — where AI can save you time, money, and headcount.</div><div class="svc-b-row-time">72 hrs</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Claude Skill Development</div><div class="svc-b-row-desc">Custom Claude skills built for your business workflows — automate repetitive tasks at the prompt level.</div><div class="svc-b-row-time">1–2 weeks</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Claude Tasks</div><div class="svc-b-row-desc">Scheduled and triggered Claude automations running in the background for your business.</div><div class="svc-b-row-time">3–5 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Claude Code &amp; Biz Dev</div><div class="svc-b-row-desc">AI-assisted software and business development — prototypes, internal tools, and growth infrastructure built with Claude Code.</div><div class="svc-b-row-time">Ongoing</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-branding">
+          <div class="svc-b-header"><div class="svc-b-h-label">07 — Branding &amp; Growth</div><div class="svc-b-h-title">Branding &amp; Growth</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">AI Content Strategy</div><div class="svc-b-row-desc">Custom AI tools setup + 30-day content plan aligned with your goals and brand voice.</div><div class="svc-b-row-time">5 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Starter Brand Identity</div><div class="svc-b-row-desc">Logo, colors, typography, and a one-page brand style guide.</div><div class="svc-b-row-time">5–7 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">Full Brand Reference Package</div><div class="svc-b-row-desc">Product + human subject + location. Complete visual reference library paired with brand identity deliverables.</div><div class="svc-b-row-time">On-site</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+        <div class="svc-b-section" id="lb-web">
+          <div class="svc-b-header"><div class="svc-b-h-label">08 — Web &amp; App Dev</div><div class="svc-b-h-title">Web &amp; App Dev</div></div>
+          <div class="svc-b-body">
+            <div class="svc-b-row"><div class="svc-b-row-name">Landing Page / Web Dev</div><div class="svc-b-row-desc">Custom design, mobile-first, conversion-optimized. No templates.</div><div class="svc-b-row-time">7–10 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+            <div class="svc-b-row"><div class="svc-b-row-name">MVP Mobile App</div><div class="svc-b-row-desc">Core features only. iOS + Android. AI-assisted dev with Cursor.</div><div class="svc-b-row-time">30–45 days</div><a class="svc-b-row-cta" href="#contact" onclick="closeSvcPage()">Inquire</a></div>
+          </div>
+        </div>
+
+      </div><!-- /lay-b-scroll -->
+    </div><!-- /svc-lay-b -->
+
+  </div><!-- /svc-page -->
+
+  <!-- BRAND TICKER ────────────────────────────────────── -->
+  <div class="ticker-section grain">
+    <div class="ticker-track">
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/activision.com" alt=""><span>Activision-Blizzard</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/microsoft.com" alt=""><span>Microsoft</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/crystaldynamics.com" alt=""><span>Crystal Dynamics</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/343industries.com" alt=""><span>343 Industries</span></span>
+      <span class="ticker-sep">Our Clients</span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/turn10studios.com" alt=""><span>Turn 10 Studios</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/seahawks.com" alt=""><span>Seattle Seahawks</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/mlb.com" alt=""><span>Safeco Field</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/wbgames.com" alt=""><span>Monolith Productions</span></span>
+      <span class="ticker-sep">Our Clients</span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/blizzard.com" alt=""><span>Diablo IV</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/marvel.com" alt=""><span>Marvel's Avengers</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/halowaypoint.com" alt=""><span>Halo 5</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/forzamotorsport.net" alt=""><span>Forza Motorsport</span></span>
+      <span class="ticker-sep">Our Clients</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/activision.com" alt=""><span>Activision-Blizzard</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/microsoft.com" alt=""><span>Microsoft</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/crystaldynamics.com" alt=""><span>Crystal Dynamics</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/343industries.com" alt=""><span>343 Industries</span></span>
+      <span class="ticker-sep">Our Clients</span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/turn10studios.com" alt=""><span>Turn 10 Studios</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/seahawks.com" alt=""><span>Seattle Seahawks</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/mlb.com" alt=""><span>Safeco Field</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/wbgames.com" alt=""><span>Monolith Productions</span></span>
+      <span class="ticker-sep">Our Clients</span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/blizzard.com" alt=""><span>Diablo IV</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/marvel.com" alt=""><span>Marvel's Avengers</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/halowaypoint.com" alt=""><span>Halo 5</span></span>
+      <span class="ticker-item"><img class="ticker-logo" src="https://logo.clearbit.com/forzamotorsport.net" alt=""><span>Forza Motorsport</span></span>
+      <span class="ticker-sep">Our Clients</span>
+    </div>
+  </div>
+
+  <!-- PRICING GRID ────────────────────────────────────── -->
+  <section class="pricing-section grain" id="pricing">
+    <p class="sec-eyebrow reveal">Pricing</p>
+    <h2 class="sec-h2 reveal">Transparent.<br>No Surprises.</h2>
+    <p class="sec-sub reveal">Every package listed with turnaround time. Subscription options available for ongoing work.</p>
+
+    <div class="pricing-grid">
+
+      <div class="price-card reveal">
+        <span class="pc-label">Affiliate-UGC</span>
+        <span class="pc-name">Single UGC Ad</span>
+        <p class="pc-desc">One TikTok Shop product → one 9:16 UGC video ad. Script, AI presenter, captions.</p>
+        <span class="pc-price">$179 <small>/ 48–72hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Affiliate-UGC</span>
+        <span class="pc-name">Creator Engine</span>
+        <p class="pc-desc">8 UGC ads/mo across rotating commission products, with performance tracking.</p>
+        <span class="pc-price">$1,200 <small>/ mo</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Personal Branding</span>
+        <span class="pc-name">Profile Hub</span>
+        <p class="pc-desc">Résumé rewrite + a one-page personal website that centralizes everything. Deployed.</p>
+        <span class="pc-price">$499 <small>/ 5–7 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Personal Branding</span>
+        <span class="pc-name">Full Personal Brand</span>
+        <p class="pc-desc">Profile Hub + social copy + AI headshot set + 30-day content starter.</p>
+        <span class="pc-price">$899 <small>/ 7–10 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Video</span>
+        <span class="pc-name">Starter Product Video</span>
+        <p class="pc-desc">Short-form product showcase. AI-generated visuals, motion graphics, VO-ready.</p>
+        <span class="pc-price">$149 <small>/ 48hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Video</span>
+        <span class="pc-name">AI Model + Product Shoot</span>
+        <p class="pc-desc">AI model integrated with your product. Lifestyle-style video for DTC brands.</p>
+        <span class="pc-price">$299 <small>/ 3–5 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Video</span>
+        <span class="pc-name">Real Estate Cinematic Reel</span>
+        <p class="pc-desc">Property listing video with aerial-style sequences and cinematic pacing.</p>
+        <span class="pc-price">$249 <small>/ 72hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Video</span>
+        <span class="pc-name">Social Media Ad Pack (×3)</span>
+        <p class="pc-desc">Three short-form ads optimized for Meta, TikTok, and YouTube Shorts.</p>
+        <span class="pc-price">$399 <small>/ 5–7 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Video</span>
+        <span class="pc-name">AI Brand Film (60–90 sec)</span>
+        <p class="pc-desc">Flagship brand video. Hero content for your website and paid campaigns.</p>
+        <span class="pc-price">$499 <small>/ 5–7 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Writing</span>
+        <span class="pc-name">Social Media Ad Script</span>
+        <p class="pc-desc">Hook + body + CTA. Platform-optimized for paid ad performance.</p>
+        <span class="pc-price">$99 <small>/ 24–48hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Writing</span>
+        <span class="pc-name">Marketplace Ad Copy</span>
+        <p class="pc-desc">Craigslist, Facebook Marketplace, OfferUp — conversion-optimized listings.</p>
+        <span class="pc-price">$79 <small>/ 24hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Writing</span>
+        <span class="pc-name">3-Part Email Campaign</span>
+        <p class="pc-desc">Welcome, nurture, and conversion emails. Written for your brand voice.</p>
+        <span class="pc-price">$249 <small>/ 3–5 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Reference Shoots</span>
+        <span class="pc-name">Product Reference Shoot</span>
+        <p class="pc-desc">3 SKUs, studio or location. Real photos for AI-gen training &amp; marketing.</p>
+        <span class="pc-price">$199</span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Reference Shoots</span>
+        <span class="pc-name">Full Brand Reference Package</span>
+        <p class="pc-desc">Product + human subject + location. Complete reference library for AI gen.</p>
+        <span class="pc-price">$549</span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Consulting</span>
+        <span class="pc-name">AI Business Audit + Report</span>
+        <p class="pc-desc">Full business audit — where AI can save you time, money, and headcount.</p>
+        <span class="pc-price">$199 <small>/ 72hrs</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">AI Consulting</span>
+        <span class="pc-name">AI Content Strategy (30 days)</span>
+        <p class="pc-desc">Custom AI tools setup + 30-day content plan aligned with your goals.</p>
+        <span class="pc-price">$299 <small>/ 5 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Branding</span>
+        <span class="pc-name">Starter Brand Identity</span>
+        <p class="pc-desc">Logo, colors, typography, and a one-page brand style guide.</p>
+        <span class="pc-price">$299 <small>/ 5–7 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Branding</span>
+        <span class="pc-name">Business Loan Package</span>
+        <p class="pc-desc">Business plan, financial projections, exec summary, pitch deck.</p>
+        <span class="pc-price">$499 <small>/ 7–10 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Web &amp; App</span>
+        <span class="pc-name">Landing Page / Single Page</span>
+        <p class="pc-desc">Custom design, mobile-first, conversion-optimized. No templates.</p>
+        <span class="pc-price">$1,500 <small>/ 7–10 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Web &amp; App</span>
+        <span class="pc-name">MVP Mobile App</span>
+        <p class="pc-desc">Core features only. iOS + Android. AI-assisted dev with Cursor.</p>
+        <span class="pc-price">$4,999 <small>/ 30–45 days</small></span>
+      </div>
+      <div class="price-card reveal">
+        <span class="pc-label">Web &amp; App</span>
+        <span class="pc-name">AI Feature Integration</span>
+        <p class="pc-desc">Add Claude, OpenAI, image gen, or custom AI features to your existing app.</p>
+        <span class="pc-price">$2,500 <small>/ 14–21 days</small></span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT ─────────────────────────────────────────── -->
+  <section class="contact-section" id="contact">
+    <p class="contact-eyebrow reveal">Let's Work Together</p>
+    <h2 class="contact-h2 reveal">Start Your<br>Next Project</h2>
+    <div class="contact-body">
+      <div class="contact-info reveal">
+        <div class="ci-row">
+          <span class="ci-label">Email</span>
+          <span class="ci-val"><a href="mailto:Clairmont425@gmail.com">Clairmont425@gmail.com</a></span>
+        </div>
+        <div class="ci-row">
+          <span class="ci-label">Phone</span>
+          <span class="ci-val"><a href="tel:4252990029">(425) 299-0029</a></span>
+        </div>
+        <div class="ci-row">
+          <span class="ci-label">Location</span>
+          <span class="ci-val">Irvine, California</span>
+        </div>
+        <div class="ci-row">
+          <span class="ci-label">Portfolio</span>
+          <span class="ci-val"><a href="https://clairmontmedia.com" target="_blank">clairmontmedia.com</a></span>
+        </div>
+        <div class="ci-row">
+          <span class="ci-label">Response Time</span>
+          <span class="ci-val">Within 24 hours · Mon–Fri</span>
+        </div>
+      </div>
+      <form class="contact-form reveal" onsubmit="handleSubmit(event)">
+        <div class="cf-row">
+          <div class="cf-group">
+            <label class="cf-label" for="cf-name">Name</label>
+            <input class="cf-input" type="text" id="cf-name" name="name" placeholder="Jane Smith" required/>
+          </div>
+          <div class="cf-group">
+            <label class="cf-label" for="cf-email">Email</label>
+            <input class="cf-input" type="email" id="cf-email" name="email" placeholder="jane@co.com" required/>
+          </div>
+        </div>
+        <div class="cf-group">
+          <label class="cf-label" for="cf-svc">Service</label>
+          <select class="cf-select" id="cf-svc" name="service">
+            <option value="">Select a service…</option>
+            <option>AI Video Production</option>
+            <option>Ad Scripts &amp; Copy</option>
+            <option>Reference Photo Shoot (OC/LA only)</option>
+            <option>AI Consulting</option>
+            <option>Branding &amp; SEO</option>
+            <option>Web &amp; App Development</option>
+            <option>Multiple / Not sure</option>
+          </select>
+        </div>
+        <div class="cf-group">
+          <label class="cf-label" for="cf-msg">Project Details</label>
+          <textarea class="cf-textarea" id="cf-msg" name="message" placeholder="Goals, timeline, budget…"></textarea>
+        </div>
+        <button class="btn-send" type="submit">Send Inquiry</button>
+      </form>
+    </div>
+  </section>
+
+</div><!-- /#site -->
+
+<!-- CAMERA ────────────────────────────────────────────── -->
+<section class="cam-section" id="camera">
+  <p class="cam-eyebrow reveal">Interactive Model · ENG Camera · Wireframe Mode</p>
+  <h2 class="cam-title reveal">Take Control</h2>
+  <p class="cam-sub reveal">Drag canvas to orbit · Click gizmo handles · W / E / R keys</p>
+  <div class="cam-wrap">
+    <div class="cam-panel">
+      <canvas id="cam-canvas"></canvas>
+      <div class="cam-scanlines"></div>
+    </div>
+    <div class="cam-panel">
+      <canvas id="pov-canvas"></canvas>
+      <div class="cam-scanlines"></div>
+    </div>
+  </div>
+  <div class="cam-hint" id="cam-hint">— DRAG EDITOR LEFT TO ORBIT  ·  CLICK COLORED HANDLES TO MOVE —</div>
+  <div id="cam-mode">— [W] TRANSLATE  ·  [E] ROTATE  ·  [R] RESET —</div>
+</section>
+
+<!-- glitch full-screen flash layer -->
+<div id="glitch-flash"></div>
+
+<!-- FOOTER ──────────────────────────────────────────────── -->
+<footer>
+  <div class="ft-badge">Clarity</div>
+  <span class="ft-copy">© 2025 Clarity Productions, LLC · Irvine, CA · CINEMATIC CRAFT. AI SPEED. YOUR BUDGET.</span>
+  <ul class="ft-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://clairmontmedia.com" target="_blank">Portfolio</a></li>
+  </ul>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+/* ── CURSOR ── */
+const curDot  = document.getElementById('cur-dot');
+const curRing = document.getElementById('cur-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  curDot.style.left  = mx + 'px';
+  curDot.style.top   = my + 'px';
+  curRing.style.left = rx + 'px';
+  curRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── LENIS SMOOTH SCROLL ── */
+gsap.registerPlugin(ScrollTrigger);
+
+const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(time => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+
+/* ── HERO SCROLL ANIMATION ─────────────────────────────────
+   Progress 0→1 maps across the 300vh hero section.
+   - Badge:  scale  1 → 32   (zooms to fill screen & beyond)
+   - Cover:  opacity 1 → 0   (reveals video at 0–60% scroll)
+   - Hint:   opacity 1 → 0   (fades quickly at start)
+   - Header logo: fades in once cover is gone
+──────────────────────────────────────────────────────────── */
+const cover     = document.getElementById('cover');
+const badge     = document.getElementById('clarity-badge');
+const hint      = document.getElementById('scroll-hint');
+const hdrLogo   = document.getElementById('hdr-logo');
+const hero      = document.querySelector('.hero');
+const heroVideo = document.getElementById('hero-video');
+
+function easeInOut(t) {
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+}
+
+function updateHero(p) {
+  /* Badge scales 0.1 → 1.0 over first 70% of scroll.
+     Font renders at 45rem; scale never exceeds 1.0 → no upsampling → always crisp. */
+  const sc = 0.1 + 0.9 * easeInOut(Math.min(p / 0.7, 1));
+  badge.style.transform = `translate(-50%, -50%) scale(${sc})`;
+
+  /* Sync video clip-path to badge's rendered bounds — video reveals THROUGH badge window.
+     getBoundingClientRect() accounts for CSS transform so clip matches exactly. */
+  if (sc < 0.99) {
+    const rect = badge.getBoundingClientRect();
+    const vw   = window.innerWidth;
+    const vh   = window.innerHeight;
+    const clipT = Math.max(0, rect.top);
+    const clipR = Math.max(0, vw - rect.right);
+    const clipB = Math.max(0, vh - rect.bottom);
+    const clipL = Math.max(0, rect.left);
+    heroVideo.style.clipPath = `inset(${clipT}px ${clipR}px ${clipB}px ${clipL}px)`;
+  } else {
+    heroVideo.style.clipPath = 'none'; /* badge fills screen — show full video */
+  }
+
+  /* Badge text + border fade out after filling screen (p 0.65 → 1.0) */
+  const badgeOp = p < 0.65 ? 1 : Math.max(0, 1 - (p - 0.65) / 0.35);
+  badge.style.opacity = badgeOp;
+
+  /* Cover fades quickly (p 0 → 0.3) so video appears through badge window early */
+  const covOp = Math.max(0, 1 - p / 0.3);
+  cover.style.opacity = covOp;
+
+  /* Scroll hint fades out fast */
+  if (hint) hint.style.opacity = Math.max(0, 1 - p * 10);
+
+  /* Header logo fades in once cover is gone */
+  if (p > 0.5) hdrLogo.classList.add('show');
+  else          hdrLogo.classList.remove('show');
+}
+
+ScrollTrigger.create({
+  trigger: hero,
+  start: 'top top',
+  end: 'bottom bottom',
+  scrub: true,
+  onUpdate(self) { updateHero(self.progress); }
+});
+
+/* Set initial state so clip-path is correct before any scroll */
+updateHero(0);
+
+/* ── NAV TOGGLE ── */
+const navBtn  = document.getElementById('nav-btn');
+const navMenu = document.getElementById('nav-menu');
+
+navBtn.addEventListener('click', () => {
+  navBtn.classList.toggle('open');
+  navMenu.classList.toggle('open');
+  navMenu.classList.contains('open') ? lenis.stop() : lenis.start();
+});
+
+document.querySelectorAll('.menu-link').forEach(a => {
+  a.addEventListener('click', () => {
+    navBtn.classList.remove('open');
+    navMenu.classList.remove('open');
+    lenis.start();
+  });
+});
+
+/* ── SWIPER ── */
+new Swiper('.svc-swiper', {
+  slidesPerView: 'auto',
+  spaceBetween: 24,
+  freeMode: true,
+  grabCursor: true,
+  mousewheel: { forceToAxis: true },
+  scrollbar: { el: '.swiper-scrollbar', draggable: true },
+  breakpoints: {
+    768:  { spaceBetween: 32 },
+    1200: { spaceBetween: 40 }
+  }
+});
+
+/* ── SCROLL REVEAL ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ── CONTACT FORM ── */
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-send');
+  btn.textContent = 'Sending…'; btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = 'Message Sent ✓';
+    btn.style.background = '#2d8a4e';
+    e.target.reset();
+    setTimeout(() => { btn.textContent = 'Send Inquiry'; btn.style.background = ''; btn.disabled = false; }, 4000);
+  }, 1200);
+}
+
+/* ════════════════════════════════════════════════════════
+   SERVICE PAGE — open / close / layout switch / scroll spy
+════════════════════════════════════════════════════════ */
+(function() {
+  const page     = document.getElementById('svc-page');
+  let activeLayout = 'a';
+  let scrollSpyA, scrollSpyB;
+
+  window.openSvcPage = function(cat) {
+    if (!page) return;
+    page.classList.add('open');
+    page.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (cat) {
+      // scroll to matching section after transition
+      setTimeout(function() { jumpToCategory(cat); }, 420);
+    }
+    initScrollSpy();
+  };
+
+  window.closeSvcPage = function() {
+    if (!page) return;
+    page.classList.remove('open');
+    page.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  window.switchLayout = function(lay) {
+    document.querySelectorAll('.svc-layout-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.lay === lay);
+    });
+    document.getElementById('svc-lay-a').classList.toggle('active', lay === 'a');
+    document.getElementById('svc-lay-b').classList.toggle('active', lay === 'b');
+    activeLayout = lay;
+    initScrollSpy();
+  };
+
+  window.scrollToSection = function(scrollerId, targetId) {
+    const scroller = document.getElementById(scrollerId);
+    const target   = document.getElementById(targetId);
+    if (!scroller || !target) return;
+    scroller.scrollTo({ top: target.offsetTop - 8, behavior: 'smooth' });
+  };
+
+  function jumpToCategory(cat) {
+    const mapA = { 'affiliate-ugc':'la-affiliate-ugc', 'personal-branding':'la-personal-branding', 'ai-video':'la-ai-video', 'scripts':'la-scripts', 'reference':'la-reference', 'consulting':'la-consulting', 'branding':'la-branding', 'web':'la-web' };
+    const mapB = { 'affiliate-ugc':'lb-affiliate-ugc', 'personal-branding':'lb-personal-branding', 'ai-video':'lb-ai-video', 'scripts':'lb-scripts', 'reference':'lb-reference', 'consulting':'lb-consulting', 'branding':'lb-branding', 'web':'lb-web' };
+    if (activeLayout === 'a') {
+      scrollToSection('lay-a-content', mapA[cat] || '');
+    } else {
+      scrollToSection('lay-b-scroll', mapB[cat] || '');
+    }
+  }
+
+  function initScrollSpy() {
+    clearTimeout(scrollSpyA); clearTimeout(scrollSpyB);
+    if (activeLayout === 'a') {
+      var content = document.getElementById('lay-a-content');
+      var navItems = document.querySelectorAll('#lay-a-nav .svc-lay-a-nav-item');
+      var sections = document.querySelectorAll('#lay-a-content .svc-cat-section');
+      if (!content || !sections.length) return;
+      content.onscroll = function() {
+        var scrollTop = content.scrollTop;
+        var active = 0;
+        sections.forEach(function(s, i) { if (s.offsetTop - 60 <= scrollTop) active = i; });
+        navItems.forEach(function(n, i) { n.classList.toggle('active', i === active); });
+      };
+    } else {
+      var bScroll = document.getElementById('lay-b-scroll');
+      var bTabs = document.querySelectorAll('#lay-b-nav .svc-lay-b-tab');
+      var bSections = document.querySelectorAll('#lay-b-scroll .svc-b-section');
+      if (!bScroll || !bSections.length) return;
+      bScroll.onscroll = function() {
+        var scrollTop = bScroll.scrollTop;
+        var active = 0;
+        bSections.forEach(function(s, i) { if (s.offsetTop - 60 <= scrollTop) active = i; });
+        bTabs.forEach(function(t, i) { t.classList.toggle('active', i === active); });
+      };
+    }
+  }
+
+  // Wire up tile cards and inlay buttons
+  document.addEventListener('click', function(e) {
+    // Tile card click (not on inlay button)
+    var card = e.target.closest('.svc-card');
+    var btn  = e.target.closest('.svc-inlay-btn');
+    if (btn) { e.preventDefault(); openSvcPage(btn.dataset.cat); return; }
+    if (card && !e.target.closest('.svc-inlay')) { openSvcPage(card.dataset.cat); return; }
+    // Price card click-through
+    var priceCard = e.target.closest('.price-card');
+    if (priceCard) { var lbl = priceCard.querySelector('.pc-label'); if (lbl) openSvcPage(labelToCat(lbl.textContent)); }
+  });
+
+  function labelToCat(lbl) {
+    lbl = lbl.trim().toLowerCase();
+    if (lbl.includes('affiliate') || lbl.includes('ugc')) return 'affiliate-ugc';
+    if (lbl.includes('personal')) return 'personal-branding';
+    if (lbl.includes('video')) return 'ai-video';
+    if (lbl.includes('writing') || lbl.includes('script')) return 'scripts';
+    if (lbl.includes('reference') || lbl.includes('photo')) return 'reference';
+    if (lbl.includes('consult')) return 'consulting';
+    if (lbl.includes('brand')) return 'branding';
+    if (lbl.includes('web') || lbl.includes('app')) return 'web';
+    return null;
+  }
+
+  // Close on Escape
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSvcPage(); });
+})();
+
+/* ════════════════════════════════════════════════════════
+   INTERACTIVE BROADCAST CAMERA — split editor + POV view
+   Editor (left): orbit + gizmo (offset left of camera)
+   POV (right): camera perspective, cinematic CLARITY letters
+   W = translate | E = rotate | R = reset
+════════════════════════════════════════════════════════ */
+(function() {
+  const canvas    = document.getElementById('cam-canvas');
+  const povCanvas = document.getElementById('pov-canvas');
+  if (!canvas || !povCanvas) return;
+  const ctx    = canvas.getContext('2d');
+  const povCtx = povCanvas.getContext('2d');
+  const camHint     = document.getElementById('cam-hint');
+  const modeEl      = document.getElementById('cam-mode');
+  const glitchFlash = document.getElementById('glitch-flash');
+
+  function getPanelSize() {
+    const totalW = Math.min(window.innerWidth * 0.90, 1280);
+    const panelW = Math.floor(totalW / 2) - 6;
+    const panelH = Math.min(Math.round(panelW * 0.64), 430);
+    return { w: panelW, h: panelH };
+  }
+  let { w: W, h: H } = getPanelSize();
+  canvas.width = W;    canvas.height = H;
+  povCanvas.width = W; povCanvas.height = H;
+  let cx = W/2, cy = H/2;
+  let povCX = W/2, povCY = H/2;
+
+  const SCALE = 120, FOCAL = 500;
+  const POV_FOCAL = 400, POV_SCALE = 1.0;
+  /* Gizmo drawn this many px to the LEFT of camera screen center */
+  const GIZ_DX = -200, GIZ_DY = 0;
+
+  /* Object state */
+  let objPos = { x: 0, y: 0, z: 0 };
+  let objRot = { x: 0.10, y: -0.08, z: 0.02 };
+  let viewRotX = -0.22, viewRotY = 0.18;
+  let gizMode  = 'translate';
+
+  /* ── 3D math ── */
+  function rX(a,v){const c=Math.cos(a),s=Math.sin(a);return[v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c];}
+  function rY(a,v){const c=Math.cos(a),s=Math.sin(a);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c];}
+  function rZ(a,v){const c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]];}
+
+  function toWorld(lv) {
+    let v=rZ(objRot.z,lv); v=rX(objRot.x,v); v=rY(objRot.y,v);
+    return [v[0]+objPos.x, v[1]+objPos.y, v[2]+objPos.z];
+  }
+  function toView(wv) { return rY(viewRotY, rX(viewRotX, wv)); }
+  function projPt(vx,vy,vz) {
+    const f=FOCAL/(FOCAL-vz);
+    return { sx: cx+vx*f*SCALE, sy: cy-vy*f*SCALE, z: vz };
+  }
+  function projWorld(wx,wy,wz) { const v=toView([wx,wy,wz]); return projPt(v[0],v[1],v[2]); }
+  function projLocal(lx,ly,lz) { const w=toWorld([lx,ly,lz]); return projWorld(w[0],w[1],w[2]); }
+
+  /* ── POV projection (inverse camera transform) ── */
+  function toCamSpace(wx,wy,wz) {
+    /* Translate by -camPos, then undo camera rotations in reverse order */
+    let v=rY(-objRot.y,[wx-objPos.x, wy-objPos.y, wz-objPos.z]);
+    v=rX(-objRot.x,v); v=rZ(-objRot.z,v);
+    /* v[0]=forward depth, v[1]=up, v[2]=lateral */
+    return v;
+  }
+  function povProject(wx,wy,wz) {
+    const v=toCamSpace(wx,wy,wz);
+    if (v[0]<=0.05) return null;
+    const f=POV_FOCAL/v[0];
+    return { sx: povCX+v[2]*f*POV_SCALE, sy: povCY-v[1]*f*POV_SCALE, depth: v[0] };
+  }
+
+  /* ── Camera wireframe geometry ── */
+  function box(x0,y0,z0,x1,y1,z1){return[[[x0,y0,z0],[x1,y0,z0]],[[x0,y1,z0],[x1,y1,z0]],[[x0,y0,z1],[x1,y0,z1]],[[x0,y1,z1],[x1,y1,z1]],[[x0,y0,z0],[x0,y1,z0]],[[x1,y0,z0],[x1,y1,z0]],[[x0,y0,z1],[x0,y1,z1]],[[x1,y0,z1],[x1,y1,z1]],[[x0,y0,z0],[x0,y0,z1]],[[x0,y1,z0],[x0,y1,z1]],[[x1,y0,z0],[x1,y0,z1]],[[x1,y1,z0],[x1,y1,z1]]];}
+  function ring(X,r,n){const es=[];for(let i=0;i<n;i++){const a0=(i/n)*Math.PI*2,a1=((i+1)/n)*Math.PI*2;es.push([[X,Math.cos(a0)*r,Math.sin(a0)*r],[X,Math.cos(a1)*r,Math.sin(a1)*r]]);}return es;}
+
+  const EDGES = [
+    ...box(-0.65,-0.38,-0.38, 0.52,0.38,0.38),
+    [[0.20,-0.38,-0.38],[0.20,0.38,-0.38]],[[-0.28,-0.38,-0.38],[-0.28,0.38,-0.38]],
+    ...box(0.52,-0.26,-0.26,0.82,0.26,0.26),...box(0.82,-0.20,-0.20,1.10,0.20,0.20),
+    ...box(1.10,-0.14,-0.14,1.34,0.14,0.14),
+    [[1.34,0,-0.13],[1.34,0,0.13]],[[1.34,-0.13,0],[1.34,0.13,0]],...ring(1.34,0.13,12),
+    ...box(1.34,-0.36,-0.42,1.52,0.36,0.42),
+    [[1.52,-0.14,-0.14],[1.52,-0.14,0.14]],[[1.52,0.14,-0.14],[1.52,0.14,0.14]],
+    [[1.52,-0.14,-0.14],[1.52,0.14,-0.14]],[[1.52,-0.14,0.14],[1.52,0.14,0.14]],
+    ...box(-0.08,0.38,-0.18,0.38,0.70,0.18),...box(-0.62,0.38,-0.14,-0.14,0.62,0.14),
+    [[-0.32,0.38,-0.24],[-0.32,0.72,-0.24]],[[-0.32,0.38,0.24],[-0.32,0.72,0.24]],
+    [[0.20,0.38,-0.24],[0.20,0.72,-0.24]],[[0.20,0.38,0.24],[0.20,0.72,0.24]],
+    [[-0.32,0.72,-0.24],[0.20,0.72,-0.24]],[[-0.32,0.72,0.24],[0.20,0.72,0.24]],
+    [[-0.32,0.72,-0.24],[-0.32,0.72,0.24]],[[0.20,0.72,-0.24],[0.20,0.72,0.24]],
+    ...box(0.28,-0.68,-0.16,0.52,-0.38,0.16),
+    [[0.34,-0.64,-0.16],[0.34,-0.42,-0.16]],[[0.40,-0.64,-0.16],[0.40,-0.42,-0.16]],[[0.46,-0.64,-0.16],[0.46,-0.42,-0.16]],
+    ...box(-0.65,-0.60,-0.22,0.00,-0.38,0.22),...box(-0.80,-0.28,-0.32,-0.65,0.28,0.32),
+    [[-0.80,0.12,-0.10],[-0.80,0.12,0.10]],[[-0.80,-0.12,-0.10],[-0.80,-0.12,0.10]],
+    [[0.52,0.22,-0.08],[0.52,0.22,0.08]],[[0.52,0.30,-0.08],[0.52,0.30,0.08]],
+    [[0.52,0.22,-0.08],[0.52,0.30,-0.08]],[[0.52,0.22,0.08],[0.52,0.30,0.08]],
+  ];
+
+  /* ── "CLARITY" 3D extruded wireframe letters ── */
+  const CLX = 2.55;   /* front face world-X                */
+  const CLD = 0.18;   /* extrusion depth (back face = CLX-CLD) */
+  const CLU = 0.100;  /* world units per grid cell         */
+  const CLS = 0.55;   /* letter spacing (Z, centre-to-centre) */
+
+  /* Each letter: array of [col0,row0, col1,row1] strokes on a 4×6 grid */
+  const LETTER_STROKES = {
+    C: [[0,0,4,0],[0,0,0,6],[0,6,4,6]],
+    L: [[0,0,4,0],[0,0,0,6]],
+    A: [[0,0,2,6],[4,0,2,6],[1,3,3,3]],
+    R: [[0,0,0,6],[0,6,3.5,6],[3.5,6,3.5,3.5],[3.5,3.5,0,3.5],[0,3.5,3.5,0]],
+    I: [[0,6,4,6],[2,6,2,0],[0,0,4,0]],
+    T: [[0,6,4,6],[2,6,2,0]],
+    Y: [[0,6,2,3],[4,6,2,3],[2,3,2,0]],
+  };
+  const CLARITY_WORD = ['C','L','A','R','I','T','Y'];
+  const CLARITY_EDGES = [];
+  const clarityStartZ = -(CLARITY_WORD.length-1)*CLS*0.5;
+
+  CLARITY_WORD.forEach((ch,li) => {
+    const bz = clarityStartZ + li*CLS;
+    LETTER_STROKES[ch].forEach(([c0,r0,c1,r1]) => {
+      const y0=(r0-3)*CLU, z0=bz+c0*CLU;
+      const y1=(r1-3)*CLU, z1=bz+c1*CLU;
+      CLARITY_EDGES.push({ p0:[CLX,    y0,z0], p1:[CLX,    y1,z1], type:'front' });
+      CLARITY_EDGES.push({ p0:[CLX-CLD,y0,z0], p1:[CLX-CLD,y1,z1], type:'back'  });
+      CLARITY_EDGES.push({ p0:[CLX,y0,z0], p1:[CLX-CLD,y0,z0], type:'side' });
+      CLARITY_EDGES.push({ p0:[CLX,y1,z1], p1:[CLX-CLD,y1,z1], type:'side' });
+    });
+  });
+
+  /* ── Gizmo (offset left of camera) ── */
+  const GZ_LEN = 0.72, GZ_R = 0.65;
+  const AXIS_COL = { x:'#e84444', y:'#44cc44', z:'#4488ff' };
+  let gizmoHandles = [];
+
+  function worldAxisDir(ax) {
+    const D=0.01;
+    const p0=projWorld(objPos.x,objPos.y,objPos.z);
+    const pe=projWorld(objPos.x+(ax==='x'?D:0),objPos.y+(ax==='y'?D:0),objPos.z+(ax==='z'?D:0));
+    const dx=pe.sx-p0.sx,dy=pe.sy-p0.sy,len=Math.hypot(dx,dy)||1;
+    return { nx:dx/len, ny:dy/len };
+  }
+
+  function drawTranslateGizmo() {
+    gizmoHandles=[];
+    const O0=projWorld(objPos.x,objPos.y,objPos.z);
+    const O={ sx:O0.sx+GIZ_DX, sy:O0.sy+GIZ_DY };
+    [{ax:'x',wp:[objPos.x+GZ_LEN,objPos.y,objPos.z]},
+     {ax:'y',wp:[objPos.x,objPos.y+GZ_LEN,objPos.z]},
+     {ax:'z',wp:[objPos.x,objPos.y,objPos.z+GZ_LEN]}].forEach(({ax,wp})=>{
+      const T0=projWorld(...wp);
+      const T={sx:T0.sx+GIZ_DX,sy:T0.sy+GIZ_DY};
+      const dx=T.sx-O.sx,dy=T.sy-O.sy,len=Math.hypot(dx,dy)||1;
+      const nx=dx/len,ny=dy/len,col=AXIS_COL[ax],aS=9,px=-ny,py=nx;
+      ctx.beginPath();ctx.moveTo(O.sx,O.sy);ctx.lineTo(T.sx,T.sy);
+      ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(T.sx,T.sy);
+      ctx.lineTo(T.sx-nx*aS+px*aS*0.45,T.sy-ny*aS+py*aS*0.45);
+      ctx.lineTo(T.sx-nx*aS-px*aS*0.45,T.sy-ny*aS-py*aS*0.45);
+      ctx.closePath();ctx.fillStyle=col;ctx.fill();
+      ctx.fillStyle=col;ctx.font='bold 10px "IBM Plex Mono",monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(ax.toUpperCase(),T.sx+nx*16,T.sy+ny*16);
+      gizmoHandles.push({axis:ax,sx:T.sx,sy:T.sy});
+    });
+  }
+
+  function drawRotateGizmo() {
+    gizmoHandles=[];
+    const SEGS=60;
+    [{ax:'x',p1:[0,1,0],p2:[0,0,1],hT:0},
+     {ax:'y',p1:[1,0,0],p2:[0,0,1],hT:Math.PI/2},
+     {ax:'z',p1:[1,0,0],p2:[0,1,0],hT:Math.PI}].forEach(({ax,p1,p2,hT})=>{
+      const col=AXIS_COL[ax];
+      ctx.beginPath();let first=true;
+      for(let i=0;i<=SEGS;i++){
+        const t=(i/SEGS)*Math.PI*2;
+        const lx=p1[0]*Math.cos(t)*GZ_R+p2[0]*Math.sin(t)*GZ_R;
+        const ly=p1[1]*Math.cos(t)*GZ_R+p2[1]*Math.sin(t)*GZ_R;
+        const lz=p1[2]*Math.cos(t)*GZ_R+p2[2]*Math.sin(t)*GZ_R;
+        const p0=projLocal(lx,ly,lz);
+        const p={sx:p0.sx+GIZ_DX,sy:p0.sy+GIZ_DY};
+        if(first){ctx.moveTo(p.sx,p.sy);first=false;}else ctx.lineTo(p.sx,p.sy);
+      }
+      ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+      const hLx=p1[0]*Math.cos(hT)*GZ_R+p2[0]*Math.sin(hT)*GZ_R;
+      const hLy=p1[1]*Math.cos(hT)*GZ_R+p2[1]*Math.sin(hT)*GZ_R;
+      const hLz=p1[2]*Math.cos(hT)*GZ_R+p2[2]*Math.sin(hT)*GZ_R;
+      const hP0=projLocal(hLx,hLy,hLz);
+      const hP={sx:hP0.sx+GIZ_DX,sy:hP0.sy+GIZ_DY};
+      ctx.beginPath();ctx.arc(hP.sx,hP.sy,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+      const lP0=projLocal(hLx*1.3,hLy*1.3,hLz*1.3);
+      const lP={sx:lP0.sx+GIZ_DX,sy:lP0.sy+GIZ_DY};
+      ctx.fillStyle=col;ctx.font='bold 10px "IBM Plex Mono",monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(ax.toUpperCase(),lP.sx,lP.sy);
+      gizmoHandles.push({axis:ax,sx:hP.sx,sy:hP.sy});
+    });
+  }
+
+  /* ── Editor canvas draw ── */
+  function drawCamera() {
+    for (const [p0,p1] of EDGES) {
+      const a=projLocal(...p0),b=projLocal(...p1);
+      const avgZ=(a.z+b.z)*0.5;
+      const alpha=Math.max(0.05,Math.min(0.95,0.18+(avgZ+1.0)/1.6));
+      ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
+      ctx.strokeStyle=`rgba(201,168,76,${alpha.toFixed(2)})`;ctx.lineWidth=0.9;ctx.stroke();
+    }
+  }
+
+  function drawClarityEditor() {
+    for (const edge of CLARITY_EDGES) {
+      const a=projWorld(...edge.p0),b=projWorld(...edge.p1);
+      const alpha=edge.type==='front'?0.50:edge.type==='back'?0.12:0.26;
+      ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
+      ctx.strokeStyle=`rgba(120,100,230,${alpha})`;
+      ctx.lineWidth=edge.type==='front'?1.1:0.6;ctx.stroke();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(201,168,76,0.03)';ctx.lineWidth=0.5;
+    for(let x=0;x<W;x+=68){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=68){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    drawCamera();
+    drawClarityEditor();
+    if(gizMode==='translate')drawTranslateGizmo();else drawRotateGizmo();
+    ctx.fillStyle='rgba(201,168,76,0.22)';ctx.font='bold 7.5px "IBM Plex Mono",monospace';
+    ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('EDITOR  VIEW',8,8);
+  }
+
+  /* ── POV canvas cinematic lighting ── */
+  function edgePovStyle(edge) {
+    const midY=(edge.p0[1]+edge.p1[1])*0.5;
+    const midZ=(edge.p0[2]+edge.p1[2])*0.5;
+    if (edge.type==='front') {
+      /* Warm key light (golden hour / tungsten) — brighter toward centre-top */
+      const w=Math.max(0,Math.min(1,0.5+midY*1.2));
+      const r=255,g=Math.round(158+w*72),b=Math.round(20+w*30);
+      return { color:`rgba(${r},${g},${b},${(0.72+w*0.23).toFixed(2)})`, lw:1.9 };
+    } else if (edge.type==='back') {
+      /* Cool fill / shadow — deep blue */
+      return { color:'rgba(50,75,210,0.20)', lw:0.7 };
+    } else {
+      /* Side extrusion — warm-to-cool gradient by lateral Z */
+      const t=Math.max(0,Math.min(1,(midZ+1.9)/3.8));
+      const r=Math.round(215+t*40),g=Math.round(120+t*65),b=Math.round(35+(1-t)*140);
+      return { color:`rgba(${r},${g},${b},0.48)`, lw:0.85 };
+    }
+  }
+
+  function drawPOV() {
+    const PW=povCanvas.width,PH=povCanvas.height;
+    /* Dark cinematic bg */
+    povCtx.fillStyle='#0b0804';povCtx.fillRect(0,0,PW,PH);
+    /* Radial vignette */
+    const vg=povCtx.createRadialGradient(povCX,povCY,PW*0.12,povCX,povCY,PW*0.75);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.76)');
+    povCtx.fillStyle=vg;povCtx.fillRect(0,0,PW,PH);
+    /* Subtle warm grid */
+    povCtx.strokeStyle='rgba(255,145,30,0.035)';povCtx.lineWidth=0.5;
+    for(let x=0;x<PW;x+=54){povCtx.beginPath();povCtx.moveTo(x,0);povCtx.lineTo(x,PH);povCtx.stroke();}
+    for(let y=0;y<PH;y+=54){povCtx.beginPath();povCtx.moveTo(0,y);povCtx.lineTo(PW,y);povCtx.stroke();}
+    /* CLARITY letters with cinematic lighting */
+    for (const edge of CLARITY_EDGES) {
+      const a=povProject(...edge.p0),b=povProject(...edge.p1);
+      if (!a||!b) continue;
+      const {color,lw}=edgePovStyle(edge);
+      povCtx.beginPath();povCtx.moveTo(a.sx,a.sy);povCtx.lineTo(b.sx,b.sy);
+      povCtx.strokeStyle=color;povCtx.lineWidth=lw;povCtx.stroke();
+    }
+    /* Anamorphic lens flare streak */
+    const flare=povCtx.createLinearGradient(0,povCY,PW,povCY);
+    flare.addColorStop(0,'rgba(255,160,40,0)');
+    flare.addColorStop(0.35,'rgba(255,195,70,0.05)');
+    flare.addColorStop(0.5,'rgba(255,220,110,0.14)');
+    flare.addColorStop(0.65,'rgba(255,195,70,0.05)');
+    flare.addColorStop(1,'rgba(255,160,40,0)');
+    povCtx.fillStyle=flare;povCtx.fillRect(0,povCY-1,PW,2);
+    /* Cinematic letterbox */
+    const lbH=Math.round(PH*0.046);
+    povCtx.fillStyle='#000';
+    povCtx.fillRect(0,0,PW,lbH);povCtx.fillRect(0,PH-lbH,PW,lbH);
+    /* Scanlines */
+    povCtx.strokeStyle='rgba(0,0,0,0.08)';povCtx.lineWidth=1;
+    for(let y=0;y<PH;y+=3){povCtx.beginPath();povCtx.moveTo(0,y);povCtx.lineTo(PW,y);povCtx.stroke();}
+    /* Labels */
+    povCtx.fillStyle='rgba(255,148,40,0.32)';
+    povCtx.font='bold 7.5px "IBM Plex Mono",monospace';
+    povCtx.textAlign='left';povCtx.textBaseline='top';
+    povCtx.fillText('CAMERA  POV',8,lbH+6);
+    /* Centre crosshair */
+    povCtx.strokeStyle='rgba(255,255,255,0.07)';povCtx.lineWidth=0.5;
+    povCtx.beginPath();povCtx.moveTo(povCX-22,povCY);povCtx.lineTo(povCX+22,povCY);povCtx.stroke();
+    povCtx.beginPath();povCtx.moveTo(povCX,povCY-22);povCtx.lineTo(povCX,povCY+22);povCtx.stroke();
+  }
+
+  /* ── Interaction ── */
+  let dragging=false,activeAxis=null,lastX=0,lastY=0,hintDone=false,errDebounce=false;
+
+  const CAM_ERRORS=[
+    'TIMECODE: SYNC LOST','SDI SIGNAL: NO LOCK','IRIS: OVERRIDE FAULT','CCU LINK: OFFLINE',
+    'SERVO: TORQUE LIMIT','FOCUS MOTOR: STALL','GENLOCK: NO REF','TALLY: BUS ERROR',
+    'REC: BUFFER OVERRUN','LENS DATA: NOT FOUND','VF: SIGNAL ABSENT','CAM_ID: MISMATCH',
+    'SHUTTER: LIMIT HIT','ND SERVO: FAULT','ENCODER: WRAP ERR','CCU OVERRIDE FAULT',
+    '>> SIGNAL BLEED','AMP LIMIT EXCEEDED',
+  ];
+
+  function spawnCamErrors() {
+    if(errDebounce)return;errDebounce=true;setTimeout(()=>errDebounce=false,420);
+    document.body.classList.remove('shaking');void document.body.offsetWidth;
+    document.body.classList.add('shaking');setTimeout(()=>document.body.classList.remove('shaking'),460);
+    glitchFlash.classList.add('on');setTimeout(()=>glitchFlash.classList.remove('on'),110);
+    const n=2+Math.floor(Math.random()*3),pal=['','amber','red','white'];
+    for(let i=0;i<n;i++)setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className=`retro-error ${pal[Math.floor(Math.random()*pal.length)]}`;
+      el.textContent=CAM_ERRORS[Math.floor(Math.random()*CAM_ERRORS.length)];
+      el.style.left=Math.max(8,Math.random()*(window.innerWidth-260))+'px';
+      el.style.top=Math.max(8,Math.random()*(window.innerHeight-50))+'px';
+      document.body.appendChild(el);setTimeout(()=>el.remove(),1200);
+    },i*80);
+  }
+
+  function hitGizmo(mx,my) {
+    for(const h of gizmoHandles){if(Math.hypot(mx-h.sx,my-h.sy)<22)return h.axis;}
+    return null;
+  }
+
+  function pointerDown(mx,my) {
+    activeAxis=hitGizmo(mx,my);dragging=true;lastX=mx;lastY=my;
+    if(!hintDone){camHint.style.opacity='0';hintDone=true;}
+  }
+  function pointerMove(mx,my) {
+    if(!dragging)return;
+    const dx=mx-lastX,dy=my-lastY;lastX=mx;lastY=my;
+    if(activeAxis){
+      if(gizMode==='translate'){
+        const dir=worldAxisDir(activeAxis);
+        const delta=(dx*dir.nx+dy*dir.ny)*0.014;
+        const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+        if(activeAxis==='x')objPos.x=clamp(objPos.x+delta,-2.6,2.6);
+        else if(activeAxis==='y')objPos.y=clamp(objPos.y+delta,-1.8,1.8);
+        else objPos.z=clamp(objPos.z+delta,-1.8,1.8);
+      } else {
+        const s=0.018;
+        if(activeAxis==='x')objRot.x+=dy*s;
+        else if(activeAxis==='y')objRot.y+=dx*s;
+        else objRot.z+=dx*s;
+      }
+      if(Math.hypot(dx,dy)>10)spawnCamErrors();
+    } else {
+      viewRotY+=dx*0.007;
+      viewRotX=Math.max(-1.1,Math.min(1.1,viewRotX+dy*0.007));
+    }
+  }
+  function pointerUp(){dragging=false;activeAxis=null;}
+
+  const getBR=()=>canvas.getBoundingClientRect();
+  canvas.addEventListener('mousedown',e=>{const b=getBR();pointerDown(e.clientX-b.left,e.clientY-b.top);});
+  window.addEventListener('mousemove',e=>{if(!dragging)return;const b=getBR();pointerMove(e.clientX-b.left,e.clientY-b.top);});
+  window.addEventListener('mouseup',pointerUp);
+  canvas.addEventListener('touchstart',e=>{const b=getBR(),t=e.touches[0];pointerDown(t.clientX-b.left,t.clientY-b.top);e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchmove',e=>{const b=getBR(),t=e.touches[0];pointerMove(t.clientX-b.left,t.clientY-b.top);e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchend',pointerUp);
+
+  window.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(k==='e'){gizMode='rotate';modeEl.textContent='— [E] ROTATE MODE  ·  [W] TRANSLATE  ·  [R] RESET —';}
+    else if(k==='w'){gizMode='translate';modeEl.textContent='— [W] TRANSLATE  ·  [E] ROTATE  ·  [R] RESET —';}
+    else if(k==='r'){
+      objPos={x:0,y:0,z:0};objRot={x:0.12,y:-0.55,z:0.04};
+      viewRotX=-0.22;viewRotY=0.18;gizMode='translate';
+      modeEl.textContent='— [W] TRANSLATE  ·  [E] ROTATE  ·  [R] RESET —';
+    }
+  });
+
+  /* ── Render loop ── */
+  (function loop(){draw();drawPOV();requestAnimationFrame(loop);})();
+
+  window.addEventListener('resize',()=>{
+    const s=getPanelSize();W=s.w;H=s.h;cx=W/2;cy=H/2;povCX=W/2;povCY=H/2;
+    canvas.width=W;canvas.height=H;povCanvas.width=W;povCanvas.height=H;
+  });
+})();
+</script>
+
+</body>
+</html>
