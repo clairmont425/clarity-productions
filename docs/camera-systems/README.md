@@ -1,6 +1,6 @@
 # Gameplay Camera Toolset
 
-Visual document covering the gameplay camera systems from the previous project: the
+Visual document covering the gameplay camera systems built for FGame: the
 four-layer composition stack, dynamic camera states and modifiers, the animatable camera
 rig, procedural sequences, and the S7 control surfaces that reach them.
 
@@ -11,9 +11,10 @@ beyond what the source document states.
 |---|---|
 | `camera-rig.html` | The visual document. Self-contained page with five inline-SVG diagrams; theme-aware. Published as an Artifact. |
 | `GP-Camera-Toolset.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
-| `TLDR.md` | Boiled-down version for pasting into a message or thread. |
+| `GP-Camera-Toolset-TLDR.docx` | Bullet-point TL;DR as a Word doc, same visual identity as the full one. |
+| `TLDR.md` | Same TL;DR as plain text, for pasting into a message or thread. |
 | `figures/d1–d5.png` | The five diagrams rendered from the HTML at 3× for print. |
-| `figpng.mjs` / `build-docx.js` | Regenerate the figure PNGs and the `.docx`. |
+| `figpng.mjs` / `build-docx.js` / `build-tldr-docx.js` | Regenerate the figure PNGs, the full `.docx` and the TL;DR `.docx`. |
 
 Source: `GPCameraExpectations.docx` (author's outline).
 
@@ -34,5 +35,6 @@ Source: `GPCameraExpectations.docx` (author's outline).
 
 ```bash
 node figpng.mjs      # screenshots each .fig-frame from camera-rig.html at 3x
-node build-docx.js   # rebuilds GP-Camera-Toolset.docx (needs: npm i docx)
+node build-docx.js       # rebuilds GP-Camera-Toolset.docx (needs: npm i docx)
+node build-tldr-docx.js  # rebuilds GP-Camera-Toolset-TLDR.docx
 ```

@@ -139,12 +139,12 @@ figcaption b{color:var(--ink-2); font-weight:500}
 <div class="wrap">
 
 <header class="mast">
-  <p class="eyebrow">Gameplay cameras &nbsp;·&nbsp; Systems overview for tech center</p>
+  <p class="eyebrow">Gameplay cameras &nbsp;·&nbsp; FGame &nbsp;·&nbsp; For tech center / SZ</p>
   <h1>Gameplay<span class="thin">Camera Toolset</span></h1>
-  <p class="deck">I'm quite proud of the comprehensive camera systems, and I'd love to liaise with tech center on bringing them over at whatever capacity project goals allow. These were some of the most significant systems.</p>
+  <p class="deck">We built a comprehensive gameplay camera presentation system for FGame, and would love to liaise with tech center and the SZ team to bring those systems over in as close to their entirety as possible. These were the most significant systems.</p>
   <div class="byline">
     <span>Built with ENG</span>
-    <span>Previous project</span>
+    <span>FGame</span>
     <span>Source: GP camera expectations</span>
   </div>
 </header>
@@ -153,14 +153,14 @@ figcaption b{color:var(--ink-2); font-weight:500}
   <p class="k">TL;DR</p>
   <p class="top">A comprehensive in-engine gameplay camera toolset. Composition and tuning happen in engine against live gameplay, with no export step. The systems worth bringing over:</p>
   <ul>
-    <li><b>Dynamic camera states</b> — a BP per state: entry/exit blend transitions and set yaw/pitch, boom arm translate XYZ and FOV, player move set boom arm variants (sprint, walk, run), pitch-based boom arm offset blend curves.</li>
+    <li><b>Dynamic camera states</b> — a prioritized stack, with one state active at any given time; states can be injected, or live permanently on the player camera manager. Each state is a BP with tunables for entry/exit blend transitions and set yaw/pitch, boom arm translate XYZ and FOV, player move set boom arm variants (sprint, walk, run), and pitch-based boom arm offset blend curves.</li>
     <li><b>Camera modifiers</b> — nested variance of camera rig boom arm settings by condition/logic, used for weapon variants; modifiers blend in while the camera rig is live.</li>
     <li><b>Post processors</b> — auto follow, vehicle forces, camera collision spring, aim assist and the animatable camera rig, layered on top of the states with input control.</li>
-    <li><b>Animatable camera rig</b> — every gameplay camera parameter keyframable from a data asset (yaw/pitch/roll, local yaw/pitch/roll, FOV, truck L/R/U, distance), with the blend settings in the same asset.</li>
-    <li><b>Procedural sequences (syncaction)</b> — animation independent. Framing options and a utility picker for closest/best option and collision logic; a root-based system so animation variance doesn't need a bespoke camera per animation; anim notify drives blend timing and input bailout.</li>
+    <li><b>Animatable camera rig</b> — animation control over every gameplay camera parameter from a data asset (yaw/pitch/roll, local yaw/pitch/roll, FOV, truck L/R/U, distance), plus control of the camera pivot from player root to combatant root.</li>
+    <li><b>Procedural sequences (syncaction)</b> — animation independent. Framing options and a utility picker for closest/best option and collision logic; a root-based system so animation variance doesn't need a bespoke camera per animation — a 2-shot or head-to-toe with an FOV and boom arm shift from the default camera is enough to feel cinematic; anim notify drives blend timing and input bailout.</li>
     <li><b>Look-ats / target camera</b> — versatile designer-facing tool applied during layout, with lerp/interp on both FOV and rotation delta and player input control tied into the tunables.</li>
     <li><b>Vehicle and weapon (3P) cameras</b> — physics-based animation and predictive follow on vehicles; aim assist, reticle match across transitions, snap targeting and aim friction on weapons.</li>
-    <li><b>S7 control</b> — script FX injects and removes states, triggers and removes sequences, and swaps the view target; camera and restriction volumes set exploration states and boom arm settings.</li>
+    <li><b>S7 control</b> — triggers for all camera features are available via script FX and BP: inject/remove states, trigger/remove sequences, view target swap; camera and restriction volumes set exploration states and boom arm settings.</li>
   </ul>
 </div>
 
@@ -206,9 +206,9 @@ figcaption b{color:var(--ink-2); font-weight:500}
         <text x="110" y="302" class="d-m">MODIFIERS BLEND IN WHILE THE CAMERA RIG IS LIVE</text>
 
         <text x="110" y="356" class="d-hd">DYNAMIC CAMERA STATES</text>
-        <text x="110" y="382" class="d-s">A BP per state &nbsp;·&nbsp; entry / exit blend transitions &nbsp;·&nbsp; boom arm translate XYZ, FOV</text>
-        <text x="110" y="400" class="d-s">Player move set boom arm variants &nbsp;·&nbsp; pitch-based boom arm offset blend curves</text>
-        <text x="110" y="418" class="d-m">INJECTED AND REMOVED AT RUNTIME BY S7 SCRIPT</text>
+        <text x="110" y="382" class="d-s">A prioritized stack — one state active at any given time &nbsp;·&nbsp; a BP per state</text>
+        <text x="110" y="400" class="d-s">Entry / exit blend transitions &nbsp;·&nbsp; boom arm translate XYZ, FOV &nbsp;·&nbsp; move set variants &nbsp;·&nbsp; pitch-based offset curves</text>
+        <text x="110" y="418" class="d-m">INJECTED, OR LIVE PERMANENTLY ON THE PLAYER CAMERA MANAGER</text>
       </svg>
     </div>
     <figcaption><b>Each layer adds to the one below it.</b> A presentation camera authored at layer 04 still carries the collision, follow and modifier behaviour resolved underneath it.</figcaption>
@@ -219,13 +219,13 @@ figcaption b{color:var(--ink-2); font-weight:500}
 <section>
   <div class="sec-head"><span class="idx">02</span><h2>Dynamic camera states</h2></div>
   <div class="spine">
-    <p>Each camera state is a BP with its own tunables. Camera modifiers sit on top as a nested variance of the camera rig's boom arm settings, selected by condition or logic — used for weapon variants — and they blend in <em>while the camera rig is live</em>, without a state change.</p>
+    <p>Dynamic camera states use a prioritized stack, where one state is active at any given time; states can be injected, or live permanently on the player camera manager. Each state is a BP with its own tunables. Camera modifiers sit on top as a nested variance of the camera rig's boom arm settings, selected by condition or logic — used for weapon variants — and they blend in <em>while the camera rig is live</em>, without a state change.</p>
   </div>
 
   <figure>
     <div class="fig-frame">
       <svg viewBox="0 0 1000 392" role="img" aria-label="A camera modifier blends in and out over a live camera state without changing the state, shown as a ramped band overlapping a continuous state bar. Below, the four tunable groups each state carries: entry and exit blend transitions, boom arm translate and FOV, player move set boom arm variants, and pitch-based offset blend curves.">
-        <text x="60" y="30" class="d-m-s">DYNAMIC CAMERA STATE — STAYS LIVE THROUGHOUT</text>
+        <text x="60" y="30" class="d-m-s">ACTIVE CAMERA STATE — TOP OF THE PRIORITIZED STACK, STAYS LIVE</text>
         <rect x="60" y="40" width="880" height="36" rx="2" class="d-box-s"/>
         <text x="500" y="63" text-anchor="middle" class="d-t">Camera rig live</text>
 
@@ -288,12 +288,12 @@ figcaption b{color:var(--ink-2); font-weight:500}
   <div class="sec-head"><span class="idx">04</span><h2>The animatable camera rig</h2></div>
   <div class="spine">
     <p class="lead">The gameplay camera is animatable <em>in engine</em>, using a data asset with control over every gameplay camera parameter.</p>
-    <p>That makes it easy to quickly author multiple framing options off one camera animation. A high volume of animation variance is handled easily with a good root-based camera animation system.</p>
+    <p>It can also control the camera pivot from player root to combatant root. That makes it easy to quickly author multiple framing options off one camera animation. A high volume of animation variance is handled easily with a good root-based camera animation system.</p>
   </div>
 
   <figure>
     <div class="fig-frame">
-      <svg viewBox="0 0 1040 476" role="img" aria-label="Schematic of the boom arm rig. Yaw and pitch orbit the camera about the player pawn along a fixed boom, shown by a ghosted second boom position giving new framing from the same animation. Distance runs along the boom, local yaw pitch and roll act at the camera, FOV opens from the lens, and truck offsets slide the camera in screen space. All parameters are keyframable in one data asset, grouped as orbit, local and framing.">
+      <svg viewBox="0 0 1040 492" role="img" aria-label="Schematic of the boom arm rig. Yaw and pitch orbit the camera about the player pawn along a fixed boom, shown by a ghosted second boom position giving new framing from the same animation. Distance runs along the boom, local yaw pitch and roll act at the camera, FOV opens from the lens, and truck offsets slide the camera in screen space. All parameters are keyframable in one data asset, grouped as orbit, local and framing.">
         <defs>
           <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
@@ -312,6 +312,7 @@ figcaption b{color:var(--ink-2); font-weight:500}
         <rect x="187" y="316" width="26" height="56" rx="13" class="d-box"/>
         <circle cx="200" cy="316" r="5" class="d-fill-a"/>
         <text x="200" y="390" text-anchor="middle" class="d-m">PLAYER PAWN</text>
+        <text x="200" y="406" text-anchor="middle" class="d-m-a">PIVOT — PLAYER ROOT OR COMBATANT ROOT</text>
 
         <path d="M200,316 L620,216" class="d-l-a"/>
 
@@ -333,15 +334,15 @@ figcaption b{color:var(--ink-2); font-weight:500}
         <text x="750" y="296" class="d-m-a">TRUCK L / R / U</text>
         <text x="750" y="312" class="d-m">SCREEN-SPACE OFFSET, ORBIT UNCHANGED</text>
 
-        <rect x="40"  y="406" width="250" height="56" rx="2" class="d-box-s"/>
-        <rect x="310" y="406" width="250" height="56" rx="2" class="d-box-s"/>
-        <rect x="580" y="406" width="420" height="56" rx="2" class="d-box-s"/>
-        <text x="56"  y="426" class="d-m-s">ORBIT</text>
-        <text x="56"  y="448" class="d-t">Yaw · Pitch · Roll</text>
-        <text x="326" y="426" class="d-m-s">LOCAL</text>
-        <text x="326" y="448" class="d-t">Yaw · Pitch · Roll</text>
-        <text x="596" y="426" class="d-m-s">FRAMING</text>
-        <text x="596" y="448" class="d-t">FOV · Truck L/R/U · Distance</text>
+        <rect x="40"  y="422" width="250" height="56" rx="2" class="d-box-s"/>
+        <rect x="310" y="422" width="250" height="56" rx="2" class="d-box-s"/>
+        <rect x="580" y="422" width="420" height="56" rx="2" class="d-box-s"/>
+        <text x="56"  y="442" class="d-m-s">ORBIT</text>
+        <text x="56"  y="464" class="d-t">Yaw · Pitch · Roll</text>
+        <text x="326" y="442" class="d-m-s">LOCAL</text>
+        <text x="326" y="464" class="d-t">Yaw · Pitch · Roll</text>
+        <text x="596" y="442" class="d-m-s">FRAMING</text>
+        <text x="596" y="464" class="d-t">FOV · Truck L/R/U · Distance</text>
       </svg>
     </div>
     <figcaption><b>Every parameter keyframable, all in one data asset.</b> The blend settings live in the same asset, so a framing option and the way you get into and out of it are authored together.</figcaption>
@@ -353,7 +354,7 @@ figcaption b{color:var(--ink-2); font-weight:500}
   <div class="sec-head"><span class="idx">05</span><h2>Procedural sequences</h2></div>
   <div class="spine">
     <p class="lead">Syncaction presentation cameras. Animation independent — an in-engine data asset gives camera rig animation versatility, plus composition adjustments and blend options for framing options.</p>
-    <p>Camera assets are passed through a utility picker that evaluates the closest and best framing option, applies collision logic, and avoids flipping 180&deg;. The root-based camera system handles syncaction animation variance gracefully: every animation doesn't need a bespoke camera animation.</p>
+    <p>Camera assets are passed through a utility picker that evaluates the closest and best framing option, applies collision logic, and avoids flipping 180&deg;. The root-based camera system handles syncaction animation variance gracefully: every animation doesn't need a bespoke camera animation — a 2-shot or head-to-toe, with an FOV and boom arm animation shift from the default camera, is enough to feel cinematic.</p>
   </div>
 
   <figure>
@@ -462,7 +463,7 @@ figcaption b{color:var(--ink-2); font-weight:500}
 <section>
   <div class="sec-head"><span class="idx">08</span><h2>S7 control surfaces</h2></div>
   <div class="spine">
-    <p>S7 script FX and camera volumes are how the systems get reached during normal layout and scripting work.</p>
+    <p>Triggers for all camera features are available via script FX and BP. S7 script FX and camera volumes are how the systems get reached during normal layout and scripting work.</p>
   </div>
 
   <figure>
@@ -507,6 +508,7 @@ figcaption b{color:var(--ink-2); font-weight:500}
         <rect x="660" y="26"  width="320" height="76" rx="2" class="d-box-s"/>
         <rect x="660" y="122" width="320" height="76" rx="2" class="d-box-a"/>
         <rect x="660" y="218" width="320" height="76" rx="2" class="d-box"/>
+        <text x="20" y="324" class="d-m-a">TRIGGERS FOR ALL CAMERA FEATURES ARE AVAILABLE VIA SCRIPT FX AND BP</text>
 
         <text x="682" y="56"  class="d-hd">DYNAMIC CAMERA STATES</text>
         <text x="682" y="80"  class="d-s">Inject / remove</text>

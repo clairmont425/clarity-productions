@@ -151,22 +151,22 @@ const callout = (label, text, color) => new Table({
 const kids = [];
 
 // masthead
-kids.push(eyebrow('Gameplay cameras  ·  Systems overview for tech center'));
+kids.push(eyebrow('Gameplay cameras  ·  FGame  ·  For tech center / SZ'));
 kids.push(new Paragraph({ spacing: sp(0, 0), children: [
   new TextRun({ text: 'GAMEPLAY', font: DISPLAY, size: 96, bold: true, color: INK })] }));
 kids.push(new Paragraph({ spacing: sp(0, 160), children: [
   new TextRun({ text: 'CAMERA TOOLSET', font: DISPLAY, size: 96, color: INK3 })] }));
 kids.push(new Paragraph({ spacing: sp(0, 180), children: [new TextRun({
-  text: 'I’m quite proud of the comprehensive camera systems, and I’d love to liaise with tech center on bringing them over at whatever capacity project goals allow. These were some of the most significant systems.',
+  text: 'We built a comprehensive gameplay camera presentation system for FGame, and would love to liaise with tech center and the SZ team to bring those systems over in as close to their entirety as possible. These were the most significant systems.',
   font: BODY, size: 24, color: INK2 })] }));
 kids.push(new Paragraph({
   spacing: sp(0, 200),
   border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: INK, space: 8 } },
-  children: [new TextRun({ text: 'BUILT WITH ENG     ·     PREVIOUS PROJECT     ·     SOURCE: GP CAMERA EXPECTATIONS', font: MONO, size: 15, color: INK3 })],
+  children: [new TextRun({ text: 'BUILT WITH ENG     ·     FGAME     ·     SOURCE: GP CAMERA EXPECTATIONS', font: MONO, size: 15, color: INK3 })],
 }));
 
 // TL;DR
-kids.push(callout('TL;DR', 'A comprehensive in-engine gameplay camera toolset. Composition and tuning happen in engine against live gameplay, with no export step. Dynamic camera states and camera modifiers underneath; auto follow, vehicle forces, collision spring, aim assist and the animatable camera rig layered on top; procedural sequences and look-ats for presentation; S7 script FX and camera volumes to reach all of it.', AMBER));
+kids.push(callout('TL;DR', 'A comprehensive in-engine gameplay camera toolset. Composition and tuning happen in engine against live gameplay, with no export step. A prioritized stack of dynamic camera states with camera modifiers underneath; auto follow, vehicle forces, collision spring, aim assist and the animatable camera rig layered on top; procedural sequences and look-ats for presentation; S7 script FX and camera volumes to reach all of it.', AMBER));
 
 // 01
 kids.push(h2('01', 'Systems map'));
@@ -175,7 +175,7 @@ kids.push(...fig('d1.png', 2.10, 'A presentation camera authored at layer 04 sti
 
 // 02
 kids.push(h2('02', 'Dynamic camera states'));
-kids.push(pm(['Each camera state is a BP with its own tunables. Camera modifiers sit on top as a nested variance of the camera rig’s boom arm settings, selected by condition or logic — used for weapon variants — and they blend in ', ['while the camera rig is live'], ', without a state change.']));
+kids.push(pm(['Dynamic camera states use a prioritized stack, where one state is active at any given time; states can be injected, or live permanently on the player camera manager. Each state is a BP with its own tunables. Camera modifiers sit on top as a nested variance of the camera rig’s boom arm settings, selected by condition or logic — used for weapon variants — and they blend in ', ['while the camera rig is live'], ', without a state change.']));
 kids.push(...fig('d2.png', 2.36, 'Because it blends over the live rig, a weapon variant changes boom arm settings without tearing down and rebuilding the camera state underneath.', 'A modifier is a variance, not a state.'));
 
 // 03
@@ -192,13 +192,13 @@ kids.push(spec([
 // 04
 kids.push(h2('04', 'The animatable camera rig'));
 kids.push(pm(['The gameplay camera is animatable ', ['in engine'], ', using a data asset with control over every gameplay camera parameter.'], { size: 24 }));
-kids.push(p('That makes it easy to quickly author multiple framing options off one camera animation. A high volume of animation variance is handled easily with a good root-based camera animation system.'));
-kids.push(...fig('d3.png', 2.05, 'The blend settings live in the same asset, so a framing option and the way you get into and out of it are authored together.', 'Every parameter keyframable, all in one data asset.'));
+kids.push(p('It can also control the camera pivot from player root to combatant root. That makes it easy to quickly author multiple framing options off one camera animation. A high volume of animation variance is handled easily with a good root-based camera animation system.'));
+kids.push(...fig('d3.png', 1.989, 'The blend settings live in the same asset, so a framing option and the way you get into and out of it are authored together.', 'Every parameter keyframable, all in one data asset.'));
 
 // 05
 kids.push(h2('05', 'Procedural sequences'));
 kids.push(p('Syncaction presentation cameras. Animation independent — an in-engine data asset gives camera rig animation versatility, plus composition adjustments and blend options for framing options.', { size: 24 }));
-kids.push(p('Camera assets are passed through a utility picker that evaluates the closest and best framing option, applies collision logic, and avoids flipping 180°. The root-based camera system handles syncaction animation variance gracefully: every animation doesn’t need a bespoke camera animation.'));
+kids.push(p('Camera assets are passed through a utility picker that evaluates the closest and best framing option, applies collision logic, and avoids flipping 180°. The root-based camera system handles syncaction animation variance gracefully: every animation doesn’t need a bespoke camera animation — a 2-shot or head-to-toe, with an FOV and boom arm animation shift from the default camera, is enough to feel cinematic.'));
 kids.push(...fig('d4.png', 3.01, 'The anim notify also gives live updates while composing in-game content — which is highly important for cinematic artists, who need to see final lighting, environment layout, everything as it is in-game and player facing.', 'One animation, several framings, one picker.'));
 
 // 06
@@ -215,7 +215,7 @@ kids.push(h3('Weapon cameras (3P)'));
 
 // 08
 kids.push(h2('08', 'S7 control surfaces'));
-kids.push(p('S7 script FX and camera volumes are how the systems get reached during normal layout and scripting work.'));
+kids.push(p('Triggers for all camera features are available via script FX and BP. S7 script FX and camera volumes are how the systems get reached during normal layout and scripting work.'));
 kids.push(...fig('d5.png', 2.74, 'Camera and restriction volumes are used to set different exploration camera states, boom arm settings and dynamic camera state settings.', 'S7 script FX reaches all three.'));
 kids.push(new Paragraph({ spacing: sp(160, 0), children: [] }));
 kids.push(callout('Next step', 'Happy to walk tech center through any of this in engine, and to scope what bringing the systems over looks like at whatever capacity project goals allow.', AMBER));
