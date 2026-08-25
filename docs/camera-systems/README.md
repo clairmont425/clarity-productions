@@ -11,10 +11,11 @@ beyond what the source document states.
 |---|---|
 | `camera-rig.html` | The visual document. Self-contained page with five inline-SVG diagrams; theme-aware. Published as an Artifact. |
 | `GP-Camera-Toolset.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
-| `GP-Camera-Toolset-TLDR.docx` | Bullet-point TL;DR as a Word doc, same visual identity as the full one. |
-| `TLDR.md` | Same TL;DR as plain text, for pasting into a message or thread. |
+| `GP-Camera-Toolset-Itemized.docx` | Itemized TL;DR as a Word doc — short scannable items, two bullet levels. |
+| `GP-Camera-Toolset-TLDR.docx` | Prose-style bullet TL;DR as a Word doc (a sentence per item). |
+| `TLDR.md` | The itemized list as plain text, for pasting into a message or thread. |
 | `figures/d1–d5.png` | The five diagrams rendered from the HTML at 3× for print. |
-| `figpng.mjs` / `build-docx.js` / `build-tldr-docx.js` | Regenerate the figure PNGs, the full `.docx` and the TL;DR `.docx`. |
+| `figpng.mjs` / `build-docx.js` / `build-tldr-docx.js` / `build-itemized-docx.js` | Regenerate the figure PNGs and each `.docx`. |
 
 Source: `GPCameraExpectations.docx` (author's outline).
 
@@ -37,4 +38,5 @@ Source: `GPCameraExpectations.docx` (author's outline).
 node figpng.mjs      # screenshots each .fig-frame from camera-rig.html at 3x
 node build-docx.js       # rebuilds GP-Camera-Toolset.docx (needs: npm i docx)
 node build-tldr-docx.js  # rebuilds GP-Camera-Toolset-TLDR.docx
+node build-itemized-docx.js  # rebuilds GP-Camera-Toolset-Itemized.docx
 ```
