@@ -1,9 +1,9 @@
-TL;DR — GAMEPLAY CAMERA TOOLSET (FGame)
+FGAME GAMEPLAY CAMERA SYSTEMS
 
 We built a comprehensive gameplay camera presentation system for FGame, and would love to liaise with tech center and the SZ team to bring those systems over in as close to their entirety as possible. The most significant systems:
 
-GAMEPLAY CAMERA SYSTEMS
-• Dynamic camera states — a prioritized stack of camera states, one active at any given time
+DYNAMIC CAMERA STATES
+• A prioritized stack of camera states, one active at any given time
 • States can be injected, or live permanently on the player camera manager
 • Each state is a BP with tunables for:
    – Entry / exit blend transitions, set yaw / pitch
@@ -11,29 +11,35 @@ GAMEPLAY CAMERA SYSTEMS
    – Boom arm translate XYZ, FOV
    – Player move set boom arm variants — sprint, walk, run
    – Pitch-based boom arm offset blend curves
-• Camera modifiers — a nested variance of camera rig boom arm settings based on conditions / logic, used for weapon variants
-• Modifiers blend in while the camera rig is live
-• Post processors — layer camera animation systems, with comprehensive tunables and input control, on top of the dynamic camera states:
+
+CAMERA MODIFIERS
+• A nested variance of camera rig boom arm settings based on conditions / logic, used for weapon variants
+
+POST PROCESSORS
+• Layer camera animation systems on camera states, comprehensive tunables and input control
    – Auto follow — camera auto yaw / pitch to follow player pawn facing; used in traversal, melee, vehicle
    – Vehicle forces — vehicle-physics-based camera animation: boom arm roll, pitch, distance
    – Camera collision spring
    – Animatable gameplay camera rig — all parameters keyframable, with all camera parameters and blend settings in a data asset
    – Aim assist — reticle match position across the weapon camera transition
 
-PRESENTATION TOOLS
-• Procedural sequences (syncaction presentation cameras) — animation independent
+PROCEDURAL SEQUENCES (SYNCACTION PRESENTATION CAMERAS)
+• Animation independent
 • In-engine data asset — camera rig animation versatility, composition adjustments, blend options for framing options
-• Override camera rig — animation control over every gameplay camera parameter:
+
+OVERRIDE CAMERA RIG
+• In engine animation curve control over every gameplay camera rig parameter:
    – Yaw, pitch, roll
    – Local yaw, pitch, roll
    – FOV
    – Truck L / R / U
    – Distance
    – Camera pivot from player root to combatant root
-• Multiple framing options quickly authored off one camera animation
 • High volume of animation variance handled easily with a good root-based camera animation system
-• Framing options / utility picker — evaluates closest / best option and collision logic, avoids flipping 180°
-• Root-based camera system — handles syncaction animation variance gracefully; every animation doesn't need a bespoke camera animation
+
+FRAMING OPTIONS / UTILITY PICKER
+• Evaluates closest / best option and collision logic, avoids flipping 180°
+• Root-based camera animation — handles syncaction animation variance gracefully; every animation doesn't need a bespoke camera animation
 • 2-shot / head-to-toe, with an FOV and boom arm animation shift from the default camera, is enough to feel cinematic
 • Anim notify in montage — controls presentation blend timing and input bailout
 • Live updates while composing in-game content — cinematic artists see final lighting, environment layout, everything as it is in-game and player facing
@@ -59,15 +65,15 @@ WEAPON CAMERAS (3P)
 • Input sensitivity
 • Reticle visibility
 
+S7 CAMERA / RESTRICTION VOLUMES
+• Set different exploration camera states
+• Set boom arm settings
+• Set dynamic camera state settings
+
 S7 SCRIPT FX
 • Triggers for all camera features available via script FX / BP
 • Inject / remove dynamic camera states
 • Trigger / remove procedural camera sequences
 • View target swap
-
-S7 CAMERA / RESTRICTION VOLUMES
-• Set different exploration camera states
-• Set boom arm settings
-• Set dynamic camera state settings
 
 Happy to walk tech center and the SZ team through any of this in engine, and to scope what bringing the systems over looks like.
