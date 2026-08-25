@@ -1,38 +1,38 @@
-# Gameplay Camera Systems — retention brief
+# Gameplay Camera Toolset
 
-Visual document covering the gameplay camera stack from the previous project: the
-runtime layer architecture, the fully in-engine animatable camera rig, the trigger
-surfaces designers use to reach it, and the case for retaining it on the next project.
+Visual document covering the gameplay camera systems from the previous project: the
+four-layer composition stack, dynamic camera states and modifiers, the animatable camera
+rig, procedural sequences, and the S7 control surfaces that reach them.
+
+Language is the author's, spellchecked and tightened; no argument or claims were added
+beyond what the source document states.
 
 | File | What it is |
 |---|---|
 | `camera-rig.html` | The visual document. Self-contained page with five inline-SVG diagrams; theme-aware. Published as an Artifact. |
-| `GP-Camera-Systems.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
+| `GP-Camera-Toolset.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
+| `TLDR.md` | Boiled-down version for pasting into a message or thread. |
 | `figures/d1–d5.png` | The five diagrams rendered from the HTML at 3× for print. |
-| `build-docx.js` | Generates the `.docx` from the figure PNGs (`node build-docx.js`, needs `npm i docx`). |
+| `figpng.mjs` / `build-docx.js` | Regenerate the figure PNGs and the `.docx`. |
 
-Source: `GPCameraExpectations.docx` (author's outline draft).
+Source: `GPCameraExpectations.docx` (author's outline).
 
 ## Figures
 
-1. **How a frame resolves** — the single evaluation chain, and the read-back that lets
-   authored data apply on top of the live pose instead of replacing it.
-2. **The layer stack** — view target/manager → dynamic camera states → post processors →
-   override rig and presentation. Additive, not exclusive.
-3. **The animatable rig** — the ten keyable parameters, grouped orbit / local / framing.
-4. **What can drive the camera** — six trigger surfaces into two targets.
-5. **In engine vs. Maya-authored** — the same two paths, differing by one arrow.
-
-## Open item
-
-Section 07 ("In engine, not in Maya") completes an argument the source draft breaks off
-mid-sentence. It is marked in both outputs as **Draft — needs your review** and should be
-checked against the real system behaviour before the document circulates.
+1. **Systems map** — the four layers in composition order: dynamic camera states →
+   camera modifiers → post processors → presentation tools, with the contents of each.
+2. **Dynamic camera states** — a modifier blending in and out over the live rig without a
+   state change, plus the four tunable groups every state carries.
+3. **The animatable camera rig** — the keyframable parameters, grouped orbit / local / framing.
+4. **Procedural sequences** — data asset → root-based rig animation → framing options →
+   utility picker (closest/best, collision, avoid 180° flip) → presentation camera, with the
+   anim notify driving blend timing and input bailout.
+5. **S7 control surfaces** — six drivers into three targets: camera states, procedural
+   sequences, and view target swap.
 
 ## Regenerating
 
 ```bash
-# figures (needs playwright + the pre-installed chromium)
-node figpng.mjs          # screenshots each .fig-frame at 3x into d1..d5.png
-node build-docx.js       # rebuilds GP-Camera-Systems.docx
+node figpng.mjs      # screenshots each .fig-frame from camera-rig.html at 3x
+node build-docx.js   # rebuilds GP-Camera-Toolset.docx (needs: npm i docx)
 ```

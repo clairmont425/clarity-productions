@@ -1,4 +1,4 @@
-<title>In-Engine Camera Rig</title>
+<title>Gameplay Camera Toolset</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap">
@@ -8,7 +8,6 @@
   --ink:#101819; --ink-2:#3D4B4C; --ink-3:#69797A; --rule:#C3CDCA;
   --accent:#9A6206; --accent-line:#B8790E; --accent-soft:#F2E6C9;
   --signal:#215C66; --signal-line:#2E7883; --signal-soft:#D8E6E7;
-  --risk:#95371F; --risk-line:#A94327; --risk-soft:#F0DAD3;
   --display:"Saira Condensed",Impact,"Arial Narrow",sans-serif;
   --sans:"Spline Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:"Spline Sans Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -19,7 +18,6 @@
     --ink:#E7EEEC; --ink-2:#B0C0BE; --ink-3:#7F9193; --rule:#2A393B;
     --accent:#E0A63A; --accent-line:#C98D24; --accent-soft:#33280F;
     --signal:#6DB8C1; --signal-line:#3E8B96; --signal-soft:#10282C;
-    --risk:#E08A6C; --risk-line:#B85335; --risk-soft:#2E1611;
   }
 }
 :root[data-theme="dark"]{
@@ -27,7 +25,6 @@
   --ink:#E7EEEC; --ink-2:#B0C0BE; --ink-3:#7F9193; --rule:#2A393B;
   --accent:#E0A63A; --accent-line:#C98D24; --accent-soft:#33280F;
   --signal:#6DB8C1; --signal-line:#3E8B96; --signal-soft:#10282C;
-  --risk:#E08A6C; --risk-line:#B85335; --risk-soft:#2E1611;
 }
 
 *{box-sizing:border-box}
@@ -37,89 +34,61 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:1180px; margin:0 auto; padding:0 28px 96px}
-.spine{max-width:68ch}
+.spine{max-width:70ch}
 
-/* ---------- masthead ---------- */
-header.mast{
-  border-bottom:2px solid var(--ink); margin-bottom:44px;
-  padding:56px 0 26px;
-}
+header.mast{border-bottom:2px solid var(--ink); margin-bottom:40px; padding:56px 0 26px}
 .eyebrow{
   font-family:var(--mono); font-size:11.5px; letter-spacing:.14em;
   text-transform:uppercase; color:var(--accent); margin:0 0 18px;
 }
 h1{
-  font-family:var(--display); font-weight:700; font-size:clamp(52px,9vw,104px);
-  line-height:.9; letter-spacing:-.01em; margin:0; text-wrap:balance;
-  text-transform:uppercase;
+  font-family:var(--display); font-weight:700; font-size:clamp(48px,8.4vw,98px);
+  line-height:.9; letter-spacing:-.01em; margin:0; text-wrap:balance; text-transform:uppercase;
 }
 h1 .thin{font-weight:500; color:var(--ink-3); display:block}
-.deck{
-  font-size:19px; line-height:1.5; color:var(--ink-2); max-width:60ch;
-  margin:22px 0 0; text-wrap:balance;
-}
+.deck{font-size:19px; line-height:1.5; color:var(--ink-2); max-width:62ch; margin:24px 0 0; text-wrap:balance}
 .byline{
   display:flex; flex-wrap:wrap; gap:8px 26px; margin-top:26px;
   font-family:var(--mono); font-size:11.5px; letter-spacing:.06em;
   text-transform:uppercase; color:var(--ink-3);
 }
 
-/* ---------- sections ---------- */
-section{margin:0 0 68px}
+section{margin:0 0 64px}
 .sec-head{
   display:flex; align-items:baseline; gap:16px;
-  border-bottom:1px solid var(--rule); padding-bottom:10px; margin-bottom:26px;
+  border-bottom:1px solid var(--rule); padding-bottom:10px; margin-bottom:24px;
 }
-.sec-head .idx{
-  font-family:var(--mono); font-size:11px; letter-spacing:.1em;
-  color:var(--accent); flex:none; padding-top:4px;
-}
+.sec-head .idx{font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--accent); flex:none; padding-top:4px}
 h2{
-  font-family:var(--display); font-weight:600; font-size:clamp(30px,4vw,42px);
-  line-height:1; letter-spacing:0; margin:0; text-transform:uppercase;
+  font-family:var(--display); font-weight:600; font-size:clamp(29px,4vw,40px);
+  line-height:1; margin:0; text-transform:uppercase;
 }
-h3{
-  font-family:var(--display); font-weight:600; font-size:23px; line-height:1.15;
-  margin:34px 0 8px; letter-spacing:.01em;
-}
+h3{font-family:var(--display); font-weight:600; font-size:23px; line-height:1.15; margin:32px 0 8px}
 p{margin:0 0 16px}
 p.lead{font-size:19px; line-height:1.5; color:var(--ink-2)}
-strong{font-weight:600}
 em{font-style:normal; color:var(--accent); font-weight:500}
 
-/* ---------- thesis cards ---------- */
-.cards{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-  gap:1px; background:var(--rule); border:1px solid var(--rule); margin:34px 0 0;
+/* tl;dr panel */
+.tldr{border:1px solid var(--ink); background:var(--surface); padding:28px 26px 30px; margin:0 0 64px}
+.tldr .k{
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--accent); margin:0 0 14px;
 }
-.card{background:var(--surface); padding:24px 22px 26px}
-.card .k{
-  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
-  text-transform:uppercase; color:var(--accent); margin:0 0 12px;
-}
-.card h4{
-  font-family:var(--display); font-weight:600; font-size:21px; line-height:1.1;
-  margin:0 0 8px; text-transform:uppercase;
-}
-.card p{font-size:14.5px; line-height:1.5; color:var(--ink-2); margin:0}
+.tldr .top{font-size:17.5px; line-height:1.5; color:var(--ink); margin:0 0 18px; max-width:74ch}
+.tldr ul{margin:0; padding:0; list-style:none; display:grid; gap:9px}
+.tldr li{font-size:14.5px; line-height:1.45; color:var(--ink-2); padding-left:18px; position:relative}
+.tldr li::before{content:"—"; position:absolute; left:0; color:var(--accent)}
+.tldr li b{color:var(--ink); font-weight:600}
 
-/* ---------- figures ---------- */
-figure{margin:38px 0; }
-.fig-frame{
-  background:var(--surface); border:1px solid var(--rule);
-  padding:26px 22px; overflow-x:auto;
-}
+figure{margin:36px 0}
+.fig-frame{background:var(--surface); border:1px solid var(--rule); padding:26px 22px; overflow-x:auto}
 figure svg{display:block; width:100%; min-width:640px; height:auto}
-figcaption{
-  margin-top:14px; font-size:14px; line-height:1.5; color:var(--ink-3);
-  max-width:78ch;
-}
+figcaption{margin-top:14px; font-size:14px; line-height:1.5; color:var(--ink-3); max-width:80ch}
 figcaption b{color:var(--ink-2); font-weight:500}
 
-/* ---------- spec list ---------- */
-.spec{border-top:1px solid var(--rule); margin:26px 0 0}
+.spec{border-top:1px solid var(--rule); margin:24px 0 0}
 .spec .row{
-  display:grid; grid-template-columns:minmax(150px,220px) 1fr; gap:8px 28px;
+  display:grid; grid-template-columns:minmax(150px,230px) 1fr; gap:8px 28px;
   border-bottom:1px solid var(--rule); padding:15px 0;
 }
 .spec .row > .t{
@@ -129,267 +98,202 @@ figcaption b{color:var(--ink-2); font-weight:500}
 .spec .row > .d{font-size:15px; line-height:1.5; color:var(--ink-2)}
 @media (max-width:620px){ .spec .row{grid-template-columns:1fr; gap:4px} }
 
-/* ---------- chip rows ---------- */
 .chips{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 0; padding:0; list-style:none}
 .chips li{
   font-family:var(--mono); font-size:11.5px; letter-spacing:.03em;
-  border:1px solid var(--rule); background:var(--surface);
-  padding:5px 10px; color:var(--ink-2);
+  border:1px solid var(--accent-line); background:var(--accent-soft);
+  padding:5px 10px; color:var(--ink);
 }
-.chips.hot li{border-color:var(--accent-line); background:var(--accent-soft); color:var(--ink)}
+.duo{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:34px; margin-top:6px}
 
-/* ---------- two-col ---------- */
-.duo{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:34px; margin-top:6px}
-
-/* ---------- callout ---------- */
-.note{
-  border-left:3px solid var(--accent-line); background:var(--surface);
-  padding:20px 22px; margin:30px 0;
-}
-.note .k{
-  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
-  text-transform:uppercase; color:var(--accent); margin:0 0 8px;
-}
+.note{border-left:3px solid var(--accent-line); background:var(--surface); padding:20px 22px; margin:28px 0}
+.note .k{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0 0 8px}
 .note p{font-size:14.5px; line-height:1.55; color:var(--ink-2); margin:0}
-.note.draft{border-left-color:var(--risk-line)}
-.note.draft .k{color:var(--risk)}
 
-/* ---------- pull ---------- */
-.pull{
-  font-family:var(--display); font-weight:500; font-size:clamp(26px,3.4vw,36px);
-  line-height:1.12; letter-spacing:.005em; color:var(--ink);
-  border-top:2px solid var(--ink); border-bottom:2px solid var(--ink);
-  padding:26px 0; margin:42px 0; max-width:24ch; text-wrap:balance;
-}
-.pull span{color:var(--accent)}
+.close{border-top:2px solid var(--ink); padding-top:28px; margin-top:72px}
+.close p{font-size:18px; color:var(--ink-2); max-width:70ch}
 
-/* ---------- close ---------- */
-.close{border-top:2px solid var(--ink); padding-top:30px; margin-top:78px}
-.close .k{
-  font-family:var(--mono); font-size:11px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--ink-3); margin:0 0 6px;
-}
-
-/* ---------- svg diagram classes ---------- */
+/* svg diagram classes */
 .d-box{fill:var(--surface-2); stroke:var(--rule); stroke-width:1.5}
 .d-box-a{fill:var(--accent-soft); stroke:var(--accent-line); stroke-width:1.5}
 .d-box-s{fill:var(--signal-soft); stroke:var(--signal-line); stroke-width:1.5}
-.d-box-r{fill:var(--risk-soft); stroke:var(--risk-line); stroke-width:1.5}
 .d-t{fill:var(--ink); font-family:var(--sans); font-size:13.5px; font-weight:500}
 .d-s{fill:var(--ink-2); font-family:var(--sans); font-size:12px}
 .d-m{fill:var(--ink-3); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em}
 .d-m-a{fill:var(--accent); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em}
 .d-m-s{fill:var(--signal); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em}
-.d-m-r{fill:var(--risk); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em}
 .d-hd{fill:var(--ink); font-family:var(--display); font-size:16px; font-weight:600; letter-spacing:.02em}
 .d-l{stroke:var(--ink-3); stroke-width:1.6; fill:none}
 .d-l-a{stroke:var(--accent-line); stroke-width:2; fill:none}
 .d-l-s{stroke:var(--signal-line); stroke-width:2; fill:none}
-.d-l-r{stroke:var(--risk-line); stroke-width:2; fill:none}
 .d-dash{stroke-dasharray:6 5}
 .d-fill{fill:var(--ink-3)}
 .d-fill-a{fill:var(--accent-line)}
 .d-fill-s{fill:var(--signal-line)}
-.d-fill-r{fill:var(--risk-line)}
 .d-ghost{stroke:var(--rule); stroke-width:1.5; fill:none}
 .d-rule{stroke:var(--rule); stroke-width:1}
 
-a{color:var(--accent); text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--accent-line); outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 
 <div class="wrap">
 
 <header class="mast">
-  <p class="eyebrow">Systems retention brief &nbsp;·&nbsp; Gameplay cameras</p>
-  <h1>In-Engine<span class="thin">Camera Rig</span></h1>
-  <p class="deck">The gameplay camera stack we shipped last project, what each layer actually does, and why composition has to stay in engine — next to combat design — on the next one.</p>
+  <p class="eyebrow">Gameplay cameras &nbsp;·&nbsp; Systems overview for tech center</p>
+  <h1>Gameplay<span class="thin">Camera Toolset</span></h1>
+  <p class="deck">I'm quite proud of the comprehensive camera systems, and I'd love to liaise with tech center on bringing them over at whatever capacity project goals allow. These were some of the most significant systems.</p>
   <div class="byline">
-    <span>Prepared for tech center</span>
     <span>Built with ENG</span>
+    <span>Previous project</span>
     <span>Source: GP camera expectations</span>
   </div>
 </header>
 
+<div class="tldr">
+  <p class="k">TL;DR</p>
+  <p class="top">A comprehensive in-engine gameplay camera toolset. Composition and tuning happen in engine against live gameplay, with no export step. The systems worth bringing over:</p>
+  <ul>
+    <li><b>Dynamic camera states</b> — a BP per state: entry/exit blend transitions and set yaw/pitch, boom arm translate XYZ and FOV, player move set boom arm variants (sprint, walk, run), pitch-based boom arm offset blend curves.</li>
+    <li><b>Camera modifiers</b> — nested variance of camera rig boom arm settings by condition/logic, used for weapon variants; modifiers blend in while the camera rig is live.</li>
+    <li><b>Post processors</b> — auto follow, vehicle forces, camera collision spring, aim assist and the animatable camera rig, layered on top of the states with input control.</li>
+    <li><b>Animatable camera rig</b> — every gameplay camera parameter keyframable from a data asset (yaw/pitch/roll, local yaw/pitch/roll, FOV, truck L/R/U, distance), with the blend settings in the same asset.</li>
+    <li><b>Procedural sequences (syncaction)</b> — animation independent. Framing options and a utility picker for closest/best option and collision logic; a root-based system so animation variance doesn't need a bespoke camera per animation; anim notify drives blend timing and input bailout.</li>
+    <li><b>Look-ats / target camera</b> — versatile designer-facing tool applied during layout, with lerp/interp on both FOV and rotation delta and player input control tied into the tunables.</li>
+    <li><b>Vehicle and weapon (3P) cameras</b> — physics-based animation and predictive follow on vehicles; aim assist, reticle match across transitions, snap targeting and aim friction on weapons.</li>
+    <li><b>S7 control</b> — script FX injects and removes states, triggers and removes sequences, and swaps the view target; camera and restriction volumes set exploration states and boom arm settings.</li>
+  </ul>
+</div>
+
 <!-- ============================ 01 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">01</span><h2>Why this matters</h2></div>
+  <div class="sec-head"><span class="idx">01</span><h2>Systems map</h2></div>
   <div class="spine">
-    <p class="lead">We built a camera stack that let artists and designers compose shots in engine — against live lighting, live layout, and live gameplay state — without exporting a single animation. I would like to bring that stack across, at whatever depth the new project's goals support.</p>
-    <p>The systems below are not a wish list. They shipped, they were used daily by animation, cinematics, level design and mission design, and most of them exist because ENG invested in making camera authoring a first-class in-engine activity rather than an import step.</p>
-  </div>
-
-  <div class="cards">
-    <div class="card">
-      <p class="k">Flexibility</p>
-      <h4>Composition sits next to combat design</h4>
-      <p>Framing changes are made in engine, in the same session, against the real encounter. No export, no round trip, no waiting to see whether it reads.</p>
-    </div>
-    <div class="card">
-      <p class="k">Coverage</p>
-      <h4>One rig, every gameplay mode</h4>
-      <p>Traversal, melee, vehicle and weapon cameras all read the same parameter set. A mode-specific composition is a data change, not a new system.</p>
-    </div>
-    <div class="card">
-      <p class="k">Context</p>
-      <h4>Authored cameras inherit live state</h4>
-      <p>The rig applies keys relative to the camera's current pose and the player's current gameplay context — precisely what an exported camera cannot do.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ 02 ============================ -->
-<section>
-  <div class="sec-head"><span class="idx">02</span><h2>How a frame resolves</h2></div>
-  <div class="spine">
-    <p>The dynamic camera states live on the player, but nothing addresses them directly — they are referenced through the player camera manager. A camera component on the player owns the view target, so moving between the player pawn and a standalone actor is a single <em>view target swap</em> rather than a bespoke path per mode.</p>
-    <p>Everything downstream of that is additive. Each layer offsets the pose the layer below it produced; nothing replaces it. That single property is what lets an authored shot still respect collision, aim state and player input.</p>
+    <p>Four layers, composed in order. Each layer adds on top of the one below it, with its own tunables and its own input control.</p>
   </div>
 
   <figure>
     <div class="fig-frame">
-      <svg viewBox="0 0 1140 270" role="img" aria-label="Every gameplay camera resolves through one chain: player input and gameplay state, camera component view target, player camera manager, dynamic camera state, post-processor stack, final frame. Authored rig data reads the live pose and applies keys on top of the stack rather than replacing it.">
+      <svg viewBox="0 0 1000 446" role="img" aria-label="Four-layer camera systems map, composed bottom to top: dynamic camera states; camera modifiers; post processors including auto follow, vehicle forces, collision spring, the animatable rig and aim assist; and presentation overrides covering procedural sequences and look-at target cameras.">
         <defs>
           <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="d-fill"/>
-          </marker>
-          <marker id="f1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
           </marker>
         </defs>
 
-        <!-- authored data asset -->
-        <rect x="560" y="18" width="550" height="52" rx="2" class="d-box-a"/>
-        <text x="835" y="41" text-anchor="middle" class="d-t">Override rig &nbsp;·&nbsp; procedural sequence</text>
-        <text x="835" y="59" text-anchor="middle" class="d-m-a">IN-ENGINE DATA ASSET · EVERY PARAMETER KEYABLE</text>
+        <path d="M40,420 L40,22" class="d-l-a" marker-end="url(#f1a)"/>
+        <text x="22" y="222" text-anchor="middle" class="d-m-a" transform="rotate(-90 22 222)">COMPOSITION ORDER</text>
 
-        <!-- read-back (the point) -->
-        <path d="M655,158 L655,72" class="d-l-a d-dash" marker-end="url(#f1b)"/>
-        <text x="645" y="112" text-anchor="end" class="d-m-a">READS LIVE POSE</text>
-        <text x="645" y="127" text-anchor="end" class="d-m-a">+ GAMEPLAY STATE</text>
-        <!-- apply -->
-        <path d="M845,72 L845,158" class="d-l-a" marker-end="url(#f1b)"/>
-        <text x="833" y="112" text-anchor="end" class="d-m-a">KEYS APPLIED</text>
-        <text x="833" y="127" text-anchor="end" class="d-m-a">ON TOP</text>
+        <rect x="90" y="14"  width="890" height="96" rx="2" class="d-box-a"/>
+        <rect x="90" y="118" width="890" height="96" rx="2" class="d-box-s"/>
+        <rect x="90" y="222" width="890" height="96" rx="2" class="d-box-s"/>
+        <rect x="90" y="326" width="890" height="96" rx="2" class="d-box"/>
 
-        <!-- pipeline -->
-        <rect x="10"  y="160" width="150" height="76" rx="2" class="d-box"/>
-        <rect x="200" y="160" width="150" height="76" rx="2" class="d-box"/>
-        <rect x="390" y="160" width="150" height="76" rx="2" class="d-box-s"/>
-        <rect x="580" y="160" width="150" height="76" rx="2" class="d-box-s"/>
-        <rect x="770" y="160" width="150" height="76" rx="2" class="d-box-s"/>
-        <rect x="960" y="160" width="150" height="76" rx="2" class="d-box-a"/>
+        <text x="78" y="42"  text-anchor="end" class="d-m">04</text>
+        <text x="78" y="146" text-anchor="end" class="d-m">03</text>
+        <text x="78" y="250" text-anchor="end" class="d-m">02</text>
+        <text x="78" y="354" text-anchor="end" class="d-m">01</text>
 
-        <text x="18"  y="177" class="d-m">01</text>
-        <text x="208" y="177" class="d-m">02</text>
-        <text x="398" y="177" class="d-m">03</text>
-        <text x="588" y="177" class="d-m">04</text>
-        <text x="778" y="177" class="d-m">05</text>
-        <text x="968" y="177" class="d-m">06</text>
+        <text x="110" y="44" class="d-hd">PRESENTATION TOOLS</text>
+        <text x="110" y="70" class="d-s">Procedural sequences (syncaction presentation cameras) &nbsp;·&nbsp; look-ats / target camera</text>
+        <text x="110" y="94" class="d-m-a">ANIMATION INDEPENDENT · IN-ENGINE DATA ASSET DRIVES THE CAMERA RIG</text>
 
-        <text x="85"   y="204" text-anchor="middle" class="d-t">Player input</text>
-        <text x="85"   y="221" text-anchor="middle" class="d-s">+ gameplay state</text>
-        <text x="275"  y="204" text-anchor="middle" class="d-t">Camera component</text>
-        <text x="275"  y="221" text-anchor="middle" class="d-s">owns view target</text>
-        <text x="465"  y="204" text-anchor="middle" class="d-t">Camera manager</text>
-        <text x="465"  y="221" text-anchor="middle" class="d-s">single evaluation point</text>
-        <text x="655"  y="204" text-anchor="middle" class="d-t">Dynamic camera state</text>
-        <text x="655"  y="221" text-anchor="middle" class="d-s">scriptable BP</text>
-        <text x="845"  y="204" text-anchor="middle" class="d-t">Post-processor stack</text>
-        <text x="845"  y="221" text-anchor="middle" class="d-s">layered offsets</text>
-        <text x="1035" y="204" text-anchor="middle" class="d-t">Final frame</text>
-        <text x="1035" y="221" text-anchor="middle" class="d-s">player facing</text>
+        <text x="110" y="148" class="d-hd">POST PROCESSORS</text>
+        <text x="110" y="174" class="d-s">Auto follow &nbsp;·&nbsp; vehicle forces &nbsp;·&nbsp; camera collision spring &nbsp;·&nbsp; animatable camera rig &nbsp;·&nbsp; aim assist</text>
+        <text x="110" y="198" class="d-m">CAMERA ANIMATION SYSTEMS LAYERED ON TOP, WITH TUNABLES AND INPUT CONTROL</text>
 
-        <path d="M162,198 L196,198" class="d-l" marker-end="url(#f1a)"/>
-        <path d="M352,198 L386,198" class="d-l" marker-end="url(#f1a)"/>
-        <path d="M542,198 L576,198" class="d-l" marker-end="url(#f1a)"/>
-        <path d="M732,198 L766,198" class="d-l" marker-end="url(#f1a)"/>
-        <path d="M922,198 L956,198" class="d-l" marker-end="url(#f1a)"/>
+        <text x="110" y="252" class="d-hd">CAMERA MODIFIERS</text>
+        <text x="110" y="278" class="d-s">Nested variance of camera rig boom arm settings, by condition / logic &nbsp;·&nbsp; weapon variants</text>
+        <text x="110" y="302" class="d-m">MODIFIERS BLEND IN WHILE THE CAMERA RIG IS LIVE</text>
 
-        <text x="179" y="150" text-anchor="middle" class="d-m">VIEW TARGET</text>
-        <text x="369" y="150" text-anchor="middle" class="d-m">EVALUATES</text>
-        <text x="559" y="150" text-anchor="middle" class="d-m">BASE POSE</text>
-        <text x="749" y="150" text-anchor="middle" class="d-m">+ OFFSETS</text>
-        <text x="939" y="150" text-anchor="middle" class="d-m">COMPOSITED</text>
+        <text x="110" y="356" class="d-hd">DYNAMIC CAMERA STATES</text>
+        <text x="110" y="382" class="d-s">A BP per state &nbsp;·&nbsp; entry / exit blend transitions &nbsp;·&nbsp; boom arm translate XYZ, FOV</text>
+        <text x="110" y="400" class="d-s">Player move set boom arm variants &nbsp;·&nbsp; pitch-based boom arm offset blend curves</text>
+        <text x="110" y="418" class="d-m">INJECTED AND REMOVED AT RUNTIME BY S7 SCRIPT</text>
       </svg>
     </div>
-    <figcaption><b>One chain, one evaluation point.</b> Authored camera data enters at stage 05 and is applied <i>on top of</i> the live pose — and it reads that pose first. Remove the read-back arrow and every downstream guarantee about collision, aim state and input bail-out goes with it.</figcaption>
+    <figcaption><b>Each layer adds to the one below it.</b> A presentation camera authored at layer 04 still carries the collision, follow and modifier behaviour resolved underneath it.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ 02 ============================ -->
+<section>
+  <div class="sec-head"><span class="idx">02</span><h2>Dynamic camera states</h2></div>
+  <div class="spine">
+    <p>Each camera state is a BP with its own tunables. Camera modifiers sit on top as a nested variance of the camera rig's boom arm settings, selected by condition or logic — used for weapon variants — and they blend in <em>while the camera rig is live</em>, without a state change.</p>
+  </div>
+
+  <figure>
+    <div class="fig-frame">
+      <svg viewBox="0 0 1000 392" role="img" aria-label="A camera modifier blends in and out over a live camera state without changing the state, shown as a ramped band overlapping a continuous state bar. Below, the four tunable groups each state carries: entry and exit blend transitions, boom arm translate and FOV, player move set boom arm variants, and pitch-based offset blend curves.">
+        <text x="60" y="30" class="d-m-s">DYNAMIC CAMERA STATE — STAYS LIVE THROUGHOUT</text>
+        <rect x="60" y="40" width="880" height="36" rx="2" class="d-box-s"/>
+        <text x="500" y="63" text-anchor="middle" class="d-t">Camera rig live</text>
+
+        <path d="M320,76 L320,164" class="d-rule d-dash"/>
+        <path d="M700,76 L700,164" class="d-rule d-dash"/>
+
+        <path d="M320,164 L358,126 L662,126 L700,164 Z" class="d-box-a"/>
+        <text x="510" y="150" text-anchor="middle" class="d-t">Camera modifier — weapon variant</text>
+        <text x="60" y="150" class="d-m-a">BY CONDITION / LOGIC</text>
+        <text x="510" y="186" text-anchor="middle" class="d-m-a">BLENDS IN AND OUT OVER THE LIVE RIG — NO STATE CHANGE</text>
+
+        <path d="M60,222 L940,222" class="d-rule"/>
+        <text x="60" y="246" class="d-m">EACH STATE IS A BP WITH TUNABLES FOR</text>
+
+        <rect x="60"  y="258" width="205" height="88" rx="2" class="d-box"/>
+        <rect x="285" y="258" width="205" height="88" rx="2" class="d-box"/>
+        <rect x="510" y="258" width="205" height="88" rx="2" class="d-box"/>
+        <rect x="735" y="258" width="205" height="88" rx="2" class="d-box"/>
+
+        <text x="78"  y="286" class="d-t">Entry / exit blend</text>
+        <text x="78"  y="304" class="d-t">transitions</text>
+        <text x="78"  y="328" class="d-m">SET YAW / PITCH · CURVES</text>
+
+        <text x="303" y="286" class="d-t">Boom arm translate</text>
+        <text x="303" y="304" class="d-t">XYZ</text>
+        <text x="303" y="328" class="d-m">AND FOV</text>
+
+        <text x="528" y="286" class="d-t">Player move set</text>
+        <text x="528" y="304" class="d-t">boom arm variants</text>
+        <text x="528" y="328" class="d-m">SPRINT · WALK · RUN</text>
+
+        <text x="753" y="286" class="d-t">Pitch-based boom</text>
+        <text x="753" y="304" class="d-t">arm offset</text>
+        <text x="753" y="328" class="d-m">BLEND CURVES</text>
+
+        <text x="60" y="378" class="d-m-a">SCRIPTABLE BP LOGIC PER STATE — TUNED IN ENGINE, NO EXPORT STEP</text>
+      </svg>
+    </div>
+    <figcaption><b>A modifier is a variance, not a state.</b> Because it blends over the live rig, a weapon variant changes boom arm settings without tearing down and rebuilding the camera state underneath.</figcaption>
   </figure>
 </section>
 
 <!-- ============================ 03 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">03</span><h2>The layer stack</h2></div>
+  <div class="sec-head"><span class="idx">03</span><h2>Post processors</h2></div>
   <div class="spine">
-    <p>Four layers, each with its own tunables and its own input control. Read bottom to top: the manager resolves a base pose from the active camera state, post processors offset it, and authored data offsets the result.</p>
-  </div>
-
-  <figure>
-    <div class="fig-frame">
-      <svg viewBox="0 0 1000 402" role="img" aria-label="Four-layer camera stack read bottom to top: view target and manager; dynamic camera states; post processors including auto follow, vehicle forces, collision spring and aim assist; override rig and presentation on top. Each layer offsets the layer below rather than replacing it.">
-        <defs>
-          <marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
-          </marker>
-        </defs>
-
-        <path d="M40,376 L40,26" class="d-l-a" marker-end="url(#f2a)"/>
-        <text x="22" y="200" text-anchor="middle" class="d-m-a" transform="rotate(-90 22 200)">EVALUATION ORDER</text>
-
-        <rect x="90" y="20"  width="890" height="82" rx="2" class="d-box-a"/>
-        <rect x="90" y="112" width="890" height="82" rx="2" class="d-box-s"/>
-        <rect x="90" y="204" width="890" height="82" rx="2" class="d-box-s"/>
-        <rect x="90" y="296" width="890" height="82" rx="2" class="d-box"/>
-
-        <text x="78" y="46"  text-anchor="end" class="d-m">04</text>
-        <text x="78" y="138" text-anchor="end" class="d-m">03</text>
-        <text x="78" y="230" text-anchor="end" class="d-m">02</text>
-        <text x="78" y="322" text-anchor="end" class="d-m">01</text>
-
-        <text x="110" y="50" class="d-hd">OVERRIDE RIG &amp; PRESENTATION</text>
-        <text x="110" y="76" class="d-s">Animatable rig data asset &nbsp;·&nbsp; syncaction / procedural sequences &nbsp;·&nbsp; look-at &amp; target camera &nbsp;·&nbsp; boom arm animation</text>
-        <text x="110" y="93" class="d-m-a">AUTHORED IN ENGINE — APPLIED RELATIVE TO THE POSE BELOW</text>
-
-        <text x="110" y="142" class="d-hd">POST PROCESSORS</text>
-        <text x="110" y="168" class="d-s">Auto follow &nbsp;·&nbsp; vehicle forces &nbsp;·&nbsp; camera collision spring &nbsp;·&nbsp; aim assist</text>
-        <text x="110" y="185" class="d-m">LAYERED ANIMATION SYSTEMS, EACH WITH ITS OWN TUNABLES AND INPUT CONTROL</text>
-
-        <text x="110" y="234" class="d-hd">DYNAMIC CAMERA STATES</text>
-        <text x="110" y="260" class="d-s">Scriptable Blueprint per state &nbsp;·&nbsp; transition blend curves &nbsp;·&nbsp; entry yaw / pitch set</text>
-        <text x="110" y="277" class="d-m">INJECTED AND REMOVED AT RUNTIME BY SCRIPT</text>
-
-        <text x="110" y="326" class="d-hd">VIEW TARGET &amp; CAMERA MANAGER</text>
-        <text x="110" y="352" class="d-s">Camera component on the player &nbsp;·&nbsp; view target swap between pawn and actor</text>
-        <text x="110" y="369" class="d-m">STATES LIVE ON THE PLAYER, REFERENCED ONLY THROUGH THE CAMERA MANAGER</text>
-      </svg>
-    </div>
-    <figcaption><b>Additive, not exclusive.</b> Because every layer offsets rather than replaces, a presentation camera authored at layer 04 still inherits collision from 03 and blend behaviour from 02.</figcaption>
-  </figure>
-
-  <div class="spine">
-    <h3>What lives in each layer</h3>
+    <p>Post processors give the ability to layer camera animation systems, with comprehensive tunables, on top of the dynamic camera states — with input control.</p>
   </div>
   <div class="spec">
-    <div class="row"><div class="t">Dynamic camera states</div><div class="d">Each state is a scriptable Blueprint with its own tunables — transition blend curves, entry yaw/pitch set, and whatever per-state logic the mode needs. Scripting logic inside the state itself is what let the system keep absorbing new requirements across the project.</div></div>
-    <div class="row"><div class="t">Auto follow</div><div class="d">Camera orbit follows player pawn facing. Used in traversal, melee and vehicle.</div></div>
-    <div class="row"><div class="t">Vehicle forces</div><div class="d">Vehicle-physics-driven camera animation — boom arm roll, pitch and distance respond to the vehicle's actual forces.</div></div>
-    <div class="row"><div class="t">Collision spring</div><div class="d">World collision handling on the boom, sprung rather than snapped.</div></div>
-    <div class="row"><div class="t">Aim assist</div><div class="d">Reticle position matched across the weapon camera transition, so the point of aim survives the change of camera.</div></div>
+    <div class="row"><div class="t">Auto follow</div><div class="d">Camera auto yaw/pitch to follow player pawn facing. Used in traversal, melee and vehicle.</div></div>
+    <div class="row"><div class="t">Vehicle forces</div><div class="d">Vehicle-physics-based camera animation — boom arm roll, pitch and distance.</div></div>
+    <div class="row"><div class="t">Camera collision spring</div><div class="d">World collision handling on the boom arm.</div></div>
+    <div class="row"><div class="t">Animatable camera rig</div><div class="d">All parameters keyframable, with all camera parameters and blend settings in a data asset.</div></div>
+    <div class="row"><div class="t">Aim assist</div><div class="d">Reticle match position across the weapon camera transition.</div></div>
   </div>
 </section>
 
 <!-- ============================ 04 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">04</span><h2>The animatable rig</h2></div>
+  <div class="sec-head"><span class="idx">04</span><h2>The animatable camera rig</h2></div>
   <div class="spine">
-    <p class="lead">This is the piece I would most want to protect. The gameplay camera is animatable <em>in engine</em> — a data asset drives every camera parameter, every parameter is keyable, and the blend settings live in the same asset.</p>
-    <p>Because the rig is parameterised rather than baked, one camera animation yields several framing options: run the same keys against a different distance, FOV or truck offset and you have a variant. That matters at volume — a good root-based camera animation system absorbs a high count of framing variants without a matching count of assets. Camera assets are passed through a utility picker that selects the best framing option for the situation and avoids flipping 180&deg;.</p>
+    <p class="lead">The gameplay camera is animatable <em>in engine</em>, using a data asset with control over every gameplay camera parameter.</p>
+    <p>That makes it easy to quickly author multiple framing options off one camera animation. A high volume of animation variance is handled easily with a good root-based camera animation system.</p>
   </div>
 
   <figure>
     <div class="fig-frame">
-      <svg viewBox="0 0 1040 476" role="img" aria-label="Schematic of the boom arm rig. Yaw and pitch orbit the camera about the player pawn along a fixed boom, shown by a ghosted second boom position. Distance runs along the boom, local yaw pitch and roll act at the camera, FOV opens from the lens, and truck offsets slide the camera in screen space. All ten parameters are keyable in one data asset, grouped as orbit, local and framing.">
+      <svg viewBox="0 0 1040 476" role="img" aria-label="Schematic of the boom arm rig. Yaw and pitch orbit the camera about the player pawn along a fixed boom, shown by a ghosted second boom position giving new framing from the same animation. Distance runs along the boom, local yaw pitch and roll act at the camera, FOV opens from the lens, and truck offsets slide the camera in screen space. All parameters are keyframable in one data asset, grouped as orbit, local and framing.">
         <defs>
           <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
@@ -399,264 +303,230 @@ a{color:var(--accent); text-underline-offset:3px}
           </marker>
         </defs>
 
-        <!-- ghosted boom at a different orbit yaw -->
         <path d="M200,316 L562,81" class="d-ghost d-dash"/>
         <rect x="562" y="64" width="60" height="34" rx="3" class="d-ghost d-dash"/>
         <path d="M562,81 A 431.7,431.7 0 0 1 620,216" class="d-l-s d-dash" marker-end="url(#f3s)"/>
         <text x="700" y="104" class="d-m-s">YAW / PITCH — ORBIT ABOUT PAWN</text>
-        <text x="700" y="120" class="d-m">SAME BOOM, NEW FRAMING</text>
+        <text x="700" y="120" class="d-m">SAME ANIMATION, NEW FRAMING OPTION</text>
 
-        <!-- pawn + pivot -->
         <rect x="187" y="316" width="26" height="56" rx="13" class="d-box"/>
         <circle cx="200" cy="316" r="5" class="d-fill-a"/>
         <text x="200" y="390" text-anchor="middle" class="d-m">PLAYER PAWN</text>
 
-        <!-- boom -->
         <path d="M200,316 L620,216" class="d-l-a"/>
 
-        <!-- distance measure, parallel to the boom -->
         <path d="M270,299 L270,326" class="d-rule"/>
         <path d="M600,221 L600,248" class="d-rule"/>
         <path d="M270,326 L600,248" class="d-l" marker-start="url(#f3a)" marker-end="url(#f3a)"/>
         <text x="433" y="278" text-anchor="middle" class="d-m-a" transform="rotate(-13.4 433 278)">DISTANCE</text>
 
-        <!-- camera -->
         <rect x="620" y="192" width="84" height="48" rx="3" class="d-box-a"/>
         <rect x="704" y="204" width="16" height="24" rx="2" class="d-box-a"/>
         <path d="M720,216 L852,180 M720,216 L852,252 M852,180 L852,252" class="d-l-a d-dash"/>
         <text x="864" y="220" class="d-m-a">FOV</text>
 
-        <!-- local rotation at the camera -->
         <path d="M624,182 A 40,40 0 0 1 698,182" class="d-l-a" marker-end="url(#f3a)"/>
         <text x="712" y="168" class="d-m-a">LOCAL YAW / PITCH / ROLL</text>
 
-        <!-- truck: same orbit, camera slid in screen space -->
         <rect x="656" y="268" width="84" height="48" rx="3" class="d-ghost d-dash"/>
         <path d="M662,244 L694,266" class="d-l-a" marker-end="url(#f3a)"/>
-        <text x="750" y="296" class="d-m-a">TRUCK L/R · U/D</text>
+        <text x="750" y="296" class="d-m-a">TRUCK L / R / U</text>
         <text x="750" y="312" class="d-m">SCREEN-SPACE OFFSET, ORBIT UNCHANGED</text>
 
-        <!-- parameter surface -->
         <rect x="40"  y="406" width="250" height="56" rx="2" class="d-box-s"/>
         <rect x="310" y="406" width="250" height="56" rx="2" class="d-box-s"/>
         <rect x="580" y="406" width="420" height="56" rx="2" class="d-box-s"/>
         <text x="56"  y="426" class="d-m-s">ORBIT</text>
-        <text x="56"  y="448" class="d-t">Yaw · Pitch</text>
+        <text x="56"  y="448" class="d-t">Yaw · Pitch · Roll</text>
         <text x="326" y="426" class="d-m-s">LOCAL</text>
         <text x="326" y="448" class="d-t">Yaw · Pitch · Roll</text>
         <text x="596" y="426" class="d-m-s">FRAMING</text>
-        <text x="596" y="448" class="d-t">FOV · Truck L/R · Truck U/D · Distance</text>
+        <text x="596" y="448" class="d-t">FOV · Truck L/R/U · Distance</text>
       </svg>
     </div>
-    <figcaption><b>Ten parameters, all keyable, all in one asset.</b> The same asset carries the blend settings, so a framing option and the way you get into and out of it are authored together rather than in two places.</figcaption>
+    <figcaption><b>Every parameter keyframable, all in one data asset.</b> The blend settings live in the same asset, so a framing option and the way you get into and out of it are authored together.</figcaption>
   </figure>
-
-  <div class="spine">
-    <p class="pull">One animation, <span>many framings</span> — because the rig is parameterised, not baked.</p>
-  </div>
 </section>
 
 <!-- ============================ 05 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">05</span><h2>What can drive the camera</h2></div>
+  <div class="sec-head"><span class="idx">05</span><h2>Procedural sequences</h2></div>
   <div class="spine">
-    <p>The value of the stack is only realised if designers can reach it without engineering support. Six surfaces drive it, and every one of them is available during normal layout work.</p>
+    <p class="lead">Syncaction presentation cameras. Animation independent — an in-engine data asset gives camera rig animation versatility, plus composition adjustments and blend options for framing options.</p>
+    <p>Camera assets are passed through a utility picker that evaluates the closest and best framing option, applies collision logic, and avoids flipping 180&deg;. The root-based camera system handles syncaction animation variance gracefully: every animation doesn't need a bespoke camera animation.</p>
   </div>
 
   <figure>
     <div class="fig-frame">
-      <svg viewBox="0 0 1000 322" role="img" aria-label="Six trigger surfaces drive two targets: S7 camera volumes, S7 script FX, anim notifies, trigger planes and boxes, Blueprint script hooks and designer layout placement feed either the dynamic camera state stack or the procedural sequence player, or both.">
+      <svg viewBox="0 0 1160 344" role="img" aria-label="Procedural sequence pipeline: an in-engine data asset drives one root-based camera rig animation, which yields several framing options; a utility picker evaluates the closest and best option with collision logic and avoids flipping 180 degrees; the chosen presentation camera is played, with an anim notify in the montage controlling blend timing and input bailout.">
         <defs>
-          <marker id="f4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="d-fill-s"/>
-          </marker>
-          <marker id="f4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker id="f4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
+          </marker>
+          <marker id="f4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="d-fill"/>
           </marker>
         </defs>
 
-        <rect x="20" y="16"  width="250" height="38" rx="2" class="d-box"/>
-        <rect x="20" y="66"  width="250" height="38" rx="2" class="d-box"/>
-        <rect x="20" y="116" width="250" height="38" rx="2" class="d-box"/>
-        <rect x="20" y="166" width="250" height="38" rx="2" class="d-box"/>
-        <rect x="20" y="216" width="250" height="38" rx="2" class="d-box"/>
-        <rect x="20" y="266" width="250" height="38" rx="2" class="d-box"/>
+        <rect x="10"  y="110" width="190" height="76" rx="2" class="d-box-a"/>
+        <rect x="240" y="110" width="190" height="76" rx="2" class="d-box-a"/>
+        <rect x="470" y="60"  width="170" height="44" rx="2" class="d-box"/>
+        <rect x="470" y="112" width="170" height="44" rx="2" class="d-box"/>
+        <rect x="470" y="164" width="170" height="44" rx="2" class="d-box"/>
+        <rect x="710" y="96"  width="190" height="104" rx="2" class="d-box-s"/>
+        <rect x="950" y="110" width="190" height="76" rx="2" class="d-box-a"/>
 
-        <text x="38" y="40"  class="d-t">S7 camera volume</text>
-        <text x="38" y="90"  class="d-t">S7 script FX</text>
-        <text x="38" y="140" class="d-t">Anim notify (montage)</text>
-        <text x="38" y="190" class="d-t">Trigger plane / box</text>
-        <text x="38" y="240" class="d-t">Blueprint script hook</text>
-        <text x="38" y="290" class="d-t">Designer layout placement</text>
+        <text x="105" y="142" text-anchor="middle" class="d-t">In-engine</text>
+        <text x="105" y="160" text-anchor="middle" class="d-t">data asset</text>
+        <text x="105" y="178" text-anchor="middle" class="d-m-a">ANIMATION INDEPENDENT</text>
 
-        <path d="M270,35  C 450,35 500,92 656,92"   class="d-l-s" marker-end="url(#f4s)"/>
-        <path d="M270,85  C 450,85 500,92 656,92"   class="d-l-s" marker-end="url(#f4s)"/>
-        <path d="M270,85  C 450,85 500,242 656,242" class="d-l-a" marker-end="url(#f4a)"/>
-        <path d="M270,135 C 450,135 500,242 656,242" class="d-l-a" marker-end="url(#f4a)"/>
-        <path d="M270,185 C 450,185 500,242 656,242" class="d-l-a" marker-end="url(#f4a)"/>
-        <path d="M270,235 C 450,235 500,92 656,92"  class="d-l-s" marker-end="url(#f4s)"/>
-        <path d="M270,235 C 450,235 500,242 656,242" class="d-l-a" marker-end="url(#f4a)"/>
-        <path d="M270,285 C 450,285 500,242 656,242" class="d-l-a" marker-end="url(#f4a)"/>
+        <text x="335" y="142" text-anchor="middle" class="d-t">Camera rig</text>
+        <text x="335" y="160" text-anchor="middle" class="d-t">animation</text>
+        <text x="335" y="178" text-anchor="middle" class="d-m-a">ROOT BASED</text>
 
-        <rect x="660" y="44"  width="320" height="96" rx="2" class="d-box-s"/>
-        <rect x="660" y="194" width="320" height="96" rx="2" class="d-box-a"/>
+        <text x="555" y="87"  text-anchor="middle" class="d-s">Framing option</text>
+        <text x="555" y="139" text-anchor="middle" class="d-s">Framing option</text>
+        <text x="555" y="191" text-anchor="middle" class="d-s">Framing option</text>
 
-        <text x="682" y="76"  class="d-hd">CAMERA STATE STACK</text>
-        <text x="682" y="100" class="d-s">Inject / remove dynamic states</text>
-        <text x="682" y="122" class="d-m-s">EXPLORATION STATES · BOOM SETTINGS</text>
+        <text x="805" y="124" text-anchor="middle" class="d-t">Utility picker</text>
+        <text x="805" y="148" text-anchor="middle" class="d-m-s">CLOSEST / BEST OPTION</text>
+        <text x="805" y="166" text-anchor="middle" class="d-m-s">COLLISION LOGIC</text>
+        <text x="805" y="184" text-anchor="middle" class="d-m-s">AVOID FLIPPING 180°</text>
 
-        <text x="682" y="226" class="d-hd">SEQUENCE PLAYER</text>
-        <text x="682" y="250" class="d-s">Trigger / remove procedural sequences</text>
-        <text x="682" y="272" class="d-m-a">SYNCACTION · LOOK-ATS · TARGET CAMERA</text>
+        <text x="1045" y="142" text-anchor="middle" class="d-t">Presentation</text>
+        <text x="1045" y="160" text-anchor="middle" class="d-t">camera</text>
+
+        <path d="M202,148 L236,148" class="d-l-a" marker-end="url(#f4a)"/>
+        <path d="M432,148 C 450,148 452,82 466,82"   class="d-l" marker-end="url(#f4b)"/>
+        <path d="M432,148 L466,140"                   class="d-l" marker-end="url(#f4b)"/>
+        <path d="M432,148 C 450,148 452,186 466,186" class="d-l" marker-end="url(#f4b)"/>
+        <path d="M642,82  C 670,82 686,148 706,148"  class="d-l" marker-end="url(#f4b)"/>
+        <path d="M642,134 L706,146"                   class="d-l" marker-end="url(#f4b)"/>
+        <path d="M642,186 C 670,186 686,148 706,148" class="d-l" marker-end="url(#f4b)"/>
+        <path d="M902,148 L946,148" class="d-l-a" marker-end="url(#f4a)"/>
+
+        <rect x="700" y="252" width="200" height="56" rx="2" class="d-box-a"/>
+        <text x="800" y="278" text-anchor="middle" class="d-t">Anim notify</text>
+        <text x="800" y="296" text-anchor="middle" class="d-m-a">IN MONTAGE</text>
+        <path d="M902,280 C 990,280 1045,250 1045,192" class="d-l-a" marker-end="url(#f4a)"/>
+        <text x="900" y="240" text-anchor="end" class="d-m-a">BLEND TIMING · INPUT BAILOUT</text>
+
+        <text x="10" y="332" class="d-m">EVERY ANIMATION DOESN'T NEED A BESPOKE CAMERA ANIMATION — THE ROOT-BASED SYSTEM ABSORBS THE VARIANCE</text>
       </svg>
     </div>
-    <figcaption><b>No engineering step in the loop.</b> A mission designer placing a volume and an animator adding a notify are reaching the same two systems, from opposite ends of the pipeline.</figcaption>
+    <figcaption><b>One animation, several framings, one picker.</b> The anim notify also gives live updates while composing in-game content — which is highly important for cinematic artists, who need to see final lighting, environment layout, everything as it is in-game and player facing.</figcaption>
   </figure>
 </section>
 
 <!-- ============================ 06 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">06</span><h2>Presentation tools</h2></div>
-
+  <div class="sec-head"><span class="idx">06</span><h2>Look-ats &amp; target camera</h2></div>
   <div class="duo">
     <div>
-      <h3>Syncaction &amp; procedural sequences</h3>
-      <p>Animation-independent. An in-engine camera data asset animates the rig, and the framing resolves against the combat camera's current location and rotation — so the system handles animation variance gracefully instead of demanding one authored camera per variant. An anim notify in the montage controls presentation blend timing and input bail-out.</p>
-      <p>Because it is all in engine, cinematic artists compose against final lighting, final environment layout and the exact player-facing frame, with live updates while they work.</p>
+      <p>A tool made versatile for level and mission designers to apply easily during layout. So many tunables, so many applications — in procedural sequences, a trigger plane or box, an S7 script trigger, an anim notify, or a BP script hook.</p>
     </div>
     <div>
-      <h3>Look-ats &amp; target camera</h3>
-      <p>Built to be applied easily by level and mission designers during layout, and deliberately over-tunable — it earned its range of applications. Driven from procedural sequences, an S7 trigger plane or box, an anim notify, or a Blueprint script hook.</p>
-      <p>Target lerp and interp options for both FOV and rotation delta, player input control wired directly into the tunables, bail-out blend options, and local pan/tilt while inside the camera override.</p>
+      <p>Target lerp/interp options for both FOV and rotation delta, with player input control closely tied into the tunables. Bailout blend options and input, or local camera pan/tilt while inside the camera override.</p>
     </div>
   </div>
-
-  <div class="spine">
-    <h3>Boom arm animation</h3>
-    <p>Control over every camera parameter for ambient, combat and player-relative camera animation — the same parameter surface as the override rig, applied continuously rather than as a shot.</p>
-  </div>
-
-  <div class="duo" style="margin-top:34px">
-    <div>
-      <h3>Weapon cameras (3P)</h3>
-      <ul class="chips hot">
-        <li>Aim assist</li><li>Reticle match across aim transition</li><li>Snap targeting</li><li>Aim friction</li><li>Input sensitivity</li><li>Reticle visibility</li>
-      </ul>
-      <p style="margin-top:16px; font-size:14.5px; color:var(--ink-2)">Reticle matching is the one to call out: holding reticle position across the transition is what removes the reticle shift on entering the aim camera.</p>
-    </div>
-    <div>
-      <h3>Vehicle cameras</h3>
-      <ul class="chips hot">
-        <li>Physics-based camera animation</li><li>Auto follow</li><li>Input sensitivity</li>
-      </ul>
-      <p style="margin-top:16px; font-size:14.5px; color:var(--ink-2)">Vehicle camera is not a separate system — it is the same rig with vehicle forces driving boom roll, pitch and distance.</p>
-    </div>
-  </div>
+  <ul class="chips">
+    <li>Procedural sequences</li><li>Trigger plane / box</li><li>S7 script trigger</li><li>Anim notify</li><li>BP script hook</li>
+    <li>FOV lerp / interp</li><li>Rotation delta</li><li>Input control in tunables</li><li>Bailout blend</li><li>Local pan / tilt inside override</li>
+  </ul>
 </section>
 
 <!-- ============================ 07 ============================ -->
 <section>
-  <div class="sec-head"><span class="idx">07</span><h2>In engine, not in Maya</h2></div>
-
-  <div class="note draft">
-    <p class="k">Draft — needs your review</p>
-    <p>This section completes the argument your draft breaks off on ("if you transition the camera angle to match the first frame of the cinematic, the player is going to…"). I have written it from the reasoning you described; correct the specifics before this goes out.</p>
-  </div>
-
-  <div class="spine">
-    <p>An exported camera arrives as an absolute transform. It does not know where the gameplay camera currently is, which way the player is facing, what the aim state is, whether collision is pushing the boom in, or what the player is doing with the stick at that moment. Blending to it means blending to a pose authored blind — and the further the player's real state sits from the state the shot was authored against, the larger the correction on the way in and the larger the pop on the way out.</p>
-    <p>The in-engine rig reads that state first. Keys are applied relative to the live pose, so the same authored shot lands correctly from any approach angle and the exit blends back to a camera the player still recognises. Input bail-out stays available throughout, because the rig never stopped being the gameplay camera.</p>
-  </div>
-
-  <figure>
-    <div class="fig-frame">
-      <svg viewBox="0 0 1040 384" role="img" aria-label="Comparison of two authoring paths. In engine, the rig reads the live camera pose and gameplay state before applying keys, so the shot lands relative to the player and blends back cleanly. From Maya, an exported absolute transform has no read-back, so the blend corrects to a pose authored blind and pops on exit.">
-        <defs>
-          <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
-          </marker>
-          <marker id="f5r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="d-fill"/>
-          </marker>
-        </defs>
-
-        <text x="20" y="16" class="d-m-a">AUTHORED IN ENGINE</text>
-        <path d="M125,70 L125,44 L405,44 L405,70" class="d-l-a" marker-end="url(#f5a)"/>
-        <text x="265" y="36" text-anchor="middle" class="d-m-a">READS CURRENT POSE · AIM STATE · COLLISION · INPUT</text>
-
-        <rect x="20"  y="72" width="210" height="64" rx="2" class="d-box-s"/>
-        <rect x="290" y="72" width="230" height="64" rx="2" class="d-box-a"/>
-        <rect x="580" y="72" width="190" height="64" rx="2" class="d-box-a"/>
-        <rect x="830" y="72" width="190" height="64" rx="2" class="d-box-a"/>
-
-        <text x="125" y="100" text-anchor="middle" class="d-t">Live camera pose</text>
-        <text x="125" y="118" text-anchor="middle" class="d-s">+ gameplay state</text>
-        <text x="405" y="100" text-anchor="middle" class="d-t">Rig data asset</text>
-        <text x="405" y="118" text-anchor="middle" class="d-s">keys applied relative</text>
-        <text x="675" y="100" text-anchor="middle" class="d-t">Presentation camera</text>
-        <text x="675" y="118" text-anchor="middle" class="d-s">framing resolved live</text>
-        <text x="925" y="100" text-anchor="middle" class="d-t">Blend back</text>
-        <text x="925" y="118" text-anchor="middle" class="d-s">to a familiar camera</text>
-
-        <path d="M234,104 L286,104" class="d-l-a" marker-end="url(#f5a)"/>
-        <path d="M524,104 L576,104" class="d-l-a" marker-end="url(#f5a)"/>
-        <path d="M774,104 L826,104" class="d-l-a" marker-end="url(#f5a)"/>
-
-        <text x="20" y="162" class="d-m">SAME SHOT LANDS FROM ANY APPROACH ANGLE — INPUT BAIL-OUT AVAILABLE THROUGHOUT</text>
-
-        <line x1="20" y1="188" x2="1020" y2="188" class="d-rule"/>
-
-        <text x="20" y="226" class="d-m-r">AUTHORED IN MAYA</text>
-        <path d="M125,272 L125,248 L246,248" class="d-l-r d-dash"/>
-        <path d="M284,248 L405,248 L405,272" class="d-l-r d-dash"/>
-        <path d="M256,238 L274,258" class="d-l-r"/>
-        <path d="M274,238 L256,258" class="d-l-r"/>
-        <text x="420" y="252" class="d-m-r">NO READ-BACK — AUTHORED BLIND</text>
-
-        <rect x="20"  y="274" width="210" height="64" rx="2" class="d-box"/>
-        <rect x="290" y="274" width="230" height="64" rx="2" class="d-box"/>
-        <rect x="580" y="274" width="190" height="64" rx="2" class="d-box"/>
-        <rect x="830" y="274" width="190" height="64" rx="2" class="d-box-r"/>
-
-        <text x="125" y="302" text-anchor="middle" class="d-t">Maya scene</text>
-        <text x="125" y="320" text-anchor="middle" class="d-s">authored offline</text>
-        <text x="405" y="302" text-anchor="middle" class="d-t">Exported transform</text>
-        <text x="405" y="320" text-anchor="middle" class="d-s">absolute, world space</text>
-        <text x="675" y="302" text-anchor="middle" class="d-t">Blend to absolute pose</text>
-        <text x="675" y="320" text-anchor="middle" class="d-s">correction at cut-in</text>
-        <text x="925" y="302" text-anchor="middle" class="d-t">Pop on exit</text>
-        <text x="925" y="320" text-anchor="middle" class="d-s">player re-orients</text>
-
-        <path d="M234,306 L286,306" class="d-l" marker-end="url(#f5r)"/>
-        <path d="M524,306 L576,306" class="d-l" marker-end="url(#f5r)"/>
-        <path d="M774,306 L826,306" class="d-l" marker-end="url(#f5r)"/>
-
-        <text x="20" y="364" class="d-m-r">CORRECTION SCALES WITH THE DISTANCE BETWEEN THE PLAYER'S REAL STATE AND THE AUTHORED ONE</text>
-      </svg>
+  <div class="sec-head"><span class="idx">07</span><h2>Vehicle &amp; weapon cameras</h2></div>
+  <div class="duo">
+    <div>
+      <h3 style="margin-top:0">Vehicle gameplay cameras</h3>
+      <div class="spec" style="margin-top:14px">
+        <div class="row"><div class="t">Physics based</div><div class="d">Physics-based camera animation, yaw-based truck.</div></div>
+        <div class="row"><div class="t">Auto follow</div><div class="d">Auto follow and predictive follow on pitch/yaw.</div></div>
+        <div class="row"><div class="t">Input</div><div class="d">Input sensitivity.</div></div>
+      </div>
     </div>
-    <figcaption><b>The difference is one arrow.</b> Both paths produce a camera; only one of them asks the game where the camera already is. Everything the tools gave us — collision-aware framing, preserved aim state, input bail-out, graceful handling of animation variance — hangs off that read-back.</figcaption>
-  </figure>
-
-  <div class="spine">
-    <p>Funnelling gameplay into a cinematic is the same problem in reverse. The fewer gameplay conditions you have to change away from the player's original positioning, the smaller the correction — and a rig that can read the current pose can meet the shot, where an exported camera can only ask the game to come to it.</p>
+    <div>
+      <h3 style="margin-top:0">Weapon cameras (3P)</h3>
+      <div class="spec" style="margin-top:14px">
+        <div class="row"><div class="t">Aim assist</div><div class="d">Plus aim friction and snap targeting.</div></div>
+        <div class="row"><div class="t">Keep reticle</div><div class="d">Match reticle position between aim camera transitions — removes the original reticle shifting.</div></div>
+        <div class="row"><div class="t">Input</div><div class="d">Input sensitivity and reticle visibility.</div></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ============================ 08 ============================ -->
-<section class="close">
-  <p class="k">What retention looks like</p>
+<section>
+  <div class="sec-head"><span class="idx">08</span><h2>S7 control surfaces</h2></div>
   <div class="spine">
-    <h3 style="margin-top:0">Three things, in priority order</h3>
+    <p>S7 script FX and camera volumes are how the systems get reached during normal layout and scripting work.</p>
   </div>
-  <div class="spec">
-    <div class="row"><div class="t">01 &nbsp; The animatable rig</div><div class="d">The parameterised, fully keyable in-engine rig with blend settings in the same data asset. Everything else is easier to rebuild than this, and it is the piece that keeps composition close to combat and gameplay design.</div></div>
-    <div class="row"><div class="t">02 &nbsp; The layered stack</div><div class="d">States, post processors and the single camera manager evaluation point. The additive property is the thing worth preserving — it is what makes authored cameras safe.</div></div>
-    <div class="row"><div class="t">03 &nbsp; The trigger surfaces</div><div class="d">Volumes, script FX, anim notifies and Blueprint hooks. Without them the systems exist but designers cannot reach them, and the tools quietly stop being used.</div></div>
-  </div>
-  <div class="note" style="margin-top:34px">
-    <p class="k">Next step</p>
-    <p>Happy to walk tech center through any of this in engine, and to scope what a port looks like at whatever depth the new project's goals support — from lifting the rig and its data asset wholesale, down to keeping the parameter surface and rebuilding underneath it.</p>
-  </div>
+
+  <figure>
+    <div class="fig-frame">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Six control surfaces drive three targets. S7 script FX injects and removes dynamic camera states, triggers and removes procedural sequences, and swaps the view target. S7 camera and restriction volumes and Blueprint hooks reach the camera states; anim notifies, trigger planes and boxes, Blueprint hooks and designer layout reach the procedural sequences.">
+        <defs>
+          <marker id="f5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="d-fill-s"/>
+          </marker>
+          <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="d-fill-a"/>
+          </marker>
+          <marker id="f5n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="d-fill"/>
+          </marker>
+        </defs>
+
+        <rect x="20" y="16"  width="290" height="38" rx="2" class="d-box"/>
+        <rect x="20" y="66"  width="290" height="38" rx="2" class="d-box"/>
+        <rect x="20" y="116" width="290" height="38" rx="2" class="d-box"/>
+        <rect x="20" y="166" width="290" height="38" rx="2" class="d-box"/>
+        <rect x="20" y="216" width="290" height="38" rx="2" class="d-box"/>
+        <rect x="20" y="266" width="290" height="38" rx="2" class="d-box"/>
+
+        <text x="38" y="40"  class="d-t">S7 script FX</text>
+        <text x="38" y="90"  class="d-t">S7 camera / restriction volumes</text>
+        <text x="38" y="140" class="d-t">Anim notify (montage)</text>
+        <text x="38" y="190" class="d-t">Trigger plane / box</text>
+        <text x="38" y="240" class="d-t">BP script hook</text>
+        <text x="38" y="290" class="d-t">Designer layout placement</text>
+
+        <path d="M310,35  C 480,35  520,64  656,64"   class="d-l-s" marker-end="url(#f5s)"/>
+        <path d="M310,35  C 480,35  520,160 656,160"  class="d-l-a" marker-end="url(#f5a)"/>
+        <path d="M310,35  C 480,35  520,256 656,256"  class="d-l"   marker-end="url(#f5n)"/>
+        <path d="M310,85  C 480,85  520,64  656,64"   class="d-l-s" marker-end="url(#f5s)"/>
+        <path d="M310,135 C 480,135 520,160 656,160"  class="d-l-a" marker-end="url(#f5a)"/>
+        <path d="M310,185 C 480,185 520,160 656,160"  class="d-l-a" marker-end="url(#f5a)"/>
+        <path d="M310,235 C 480,235 520,64  656,64"   class="d-l-s" marker-end="url(#f5s)"/>
+        <path d="M310,235 C 480,235 520,160 656,160"  class="d-l-a" marker-end="url(#f5a)"/>
+        <path d="M310,285 C 480,285 520,160 656,160"  class="d-l-a" marker-end="url(#f5a)"/>
+
+        <rect x="660" y="26"  width="320" height="76" rx="2" class="d-box-s"/>
+        <rect x="660" y="122" width="320" height="76" rx="2" class="d-box-a"/>
+        <rect x="660" y="218" width="320" height="76" rx="2" class="d-box"/>
+
+        <text x="682" y="56"  class="d-hd">DYNAMIC CAMERA STATES</text>
+        <text x="682" y="80"  class="d-s">Inject / remove</text>
+        <text x="682" y="96"  class="d-m-s">EXPLORATION STATES · BOOM ARM SETTINGS</text>
+
+        <text x="682" y="152" class="d-hd">PROCEDURAL SEQUENCES</text>
+        <text x="682" y="176" class="d-s">Trigger / remove</text>
+        <text x="682" y="192" class="d-m-a">SYNCACTION CAMERAS · LOOK-ATS</text>
+
+        <text x="682" y="248" class="d-hd">VIEW TARGET</text>
+        <text x="682" y="272" class="d-s">View target swap</text>
+        <text x="682" y="288" class="d-m">BETWEEN PAWN AND ACTOR</text>
+      </svg>
+    </div>
+    <figcaption><b>S7 script FX reaches all three.</b> Camera and restriction volumes are used to set different exploration camera states, boom arm settings and dynamic camera state settings.</figcaption>
+  </figure>
+</section>
+
+<section class="close">
+  <p>Happy to walk tech center through any of this in engine, and to scope what bringing the systems over looks like at whatever capacity project goals allow.</p>
 </section>
 
 </div>
