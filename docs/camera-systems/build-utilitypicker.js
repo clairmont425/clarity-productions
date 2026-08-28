@@ -125,7 +125,7 @@ k.push(point('Functional out of the box.',
 k.push(point('Cross-functional.',
   'Designers can animate and compose the live camera rig with a full set of keyframable parameters — yaw / pitch / roll, local yaw / pitch / roll, truck L/R/U, FOV, boom arm distance, look-at and target lock-on, and camera pivot options. Useful for any ambient feature, minigame, or player syncaction, not just combat.'));
 
-k.push(secHead('Maya CAS, and the split in practice'));
+k.push(secHead('When to use each path'));
 k.push(para('Maya CAS support is imperative for elaborate, long sequences where animators need finer curve control than the rig exposes — a mission’s final finisher, for example, where you are not transitioning quickly to and from the gameplay camera under player-input conditional logic.', { after: 50 }));
 k.push(splitTable([
   ['Procedural sequences', 'Mid-combat finishers and presentation beats that need a simple camera animation curve — covered by the rig’s four pre-made cameras.'],
