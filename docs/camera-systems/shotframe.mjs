@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const c = await b.newContext({ colorScheme:'light', viewport:{width:1240,height:900}, deviceScaleFactor:3 });
+const p = await c.newPage();
+const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://' + process.cwd() + '/framing.html', { waitUntil:'networkidle' });
+await p.waitForTimeout(1200);
+await p.locator('#frame').screenshot({ path:'framing.png' });
+console.log('errors:', errs.length);
+await b.close();

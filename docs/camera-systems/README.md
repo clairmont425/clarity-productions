@@ -11,12 +11,14 @@ beyond what the source document states.
 |---|---|
 | `camera-rig.html` | The visual document. Self-contained page with five inline-SVG diagrams; theme-aware. Published as an Artifact. |
 | `GP-Camera-Toolset.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
+| `GPCamera_FramingOptions.docx` | The four-framing-option diagram: top-down camera placement plus the 2-shot each camera composes. |
 | `GPCamera_UtilityPicker_Recommendation.docx` | One-page recommendation: support both procedural sequences and Maya CAS through the utility picker rig. |
 | `GPCameraSystems_AtAGlance.docx` | One-page summary: each system as a line item with a single explanatory line. |
 | `GPCameraToolsetItemized_V2.docx` | Current itemized TL;DR. One flat section level: every heading is a black bold Arial Narrow Heading 1 with a hairline rule. |
 | `GP-Camera-Toolset-Itemized.docx` | Previous itemized draft, superseded by V2. |
 | `GP-Camera-Toolset-TLDR.docx` | Prose-style bullet TL;DR as a Word doc (a sentence per item). |
 | `TLDR.md` | V2 itemized list as plain text, for pasting into a message or thread. |
+| `figures/framing.png` | The framing-options diagram at 3672px wide. |
 | `figures/d1–d5.png` | The five diagrams rendered from the HTML at 3× for print. |
 | `figpng.mjs` / `build-docx.js` / `build-tldr-docx.js` / `build-itemized-docx.js` | Regenerate the figure PNGs and each `.docx`. |
 
@@ -45,4 +47,5 @@ node build-itemized-docx.js  # rebuilds GP-Camera-Toolset-Itemized.docx
 node build-itemized-v2.js    # rebuilds GPCameraToolsetItemized_V2.docx
 node build-summary.js        # rebuilds GPCameraSystems_AtAGlance.docx
 node build-utilitypicker.js  # rebuilds GPCamera_UtilityPicker_Recommendation.docx
+python3 gen-framing.py && node shotframe.mjs && node build-framing-docx.js  # framing diagram
 ```
