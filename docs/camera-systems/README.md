@@ -11,6 +11,7 @@ beyond what the source document states.
 |---|---|
 | `camera-rig.html` | The visual document. Self-contained page with five inline-SVG diagrams; theme-aware. Published as an Artifact. |
 | `GP-Camera-Toolset.docx` | Word version of the same document, figures embedded as high-DPI PNGs. |
+| `GPCamera_UtilityPicker_Recommendation.docx` | One-page recommendation: support both procedural sequences and Maya CAS through the utility picker rig. |
 | `GPCameraSystems_AtAGlance.docx` | One-page summary: each system as a line item with a single explanatory line. |
 | `GPCameraToolsetItemized_V2.docx` | Current itemized TL;DR. One flat section level: every heading is a black bold Arial Narrow Heading 1 with a hairline rule. |
 | `GP-Camera-Toolset-Itemized.docx` | Previous itemized draft, superseded by V2. |
@@ -43,4 +44,5 @@ node build-tldr-docx.js  # rebuilds GP-Camera-Toolset-TLDR.docx
 node build-itemized-docx.js  # rebuilds GP-Camera-Toolset-Itemized.docx
 node build-itemized-v2.js    # rebuilds GPCameraToolsetItemized_V2.docx
 node build-summary.js        # rebuilds GPCameraSystems_AtAGlance.docx
+node build-utilitypicker.js  # rebuilds GPCamera_UtilityPicker_Recommendation.docx
 ```
