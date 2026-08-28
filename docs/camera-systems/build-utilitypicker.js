@@ -29,14 +29,14 @@ const eyebrow = (t) => new Paragraph({
 
 const secHead = (t) => new Paragraph({
   heading: HeadingLevel.HEADING_1,
-  spacing: sp(120, 70),
+  spacing: sp(100, 60),
   keepNext: true, keepLines: true,
   border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: RULE, space: 5 } },
   children: [new TextRun({ text: t.toUpperCase(), font: DISPLAY, size: 28, bold: true, color: INK })],
 });
 
 const para = (t, opts = {}) => new Paragraph({
-  spacing: sp(0, opts.after ?? 90),
+  spacing: sp(0, opts.after ?? 78),
   keepLines: true,
   children: [new TextRun({ text: t, font: BODY, size: opts.size ?? 21, color: opts.color ?? INK2 })],
 });
@@ -44,7 +44,7 @@ const para = (t, opts = {}) => new Paragraph({
 // bold lead-in, then the explanation
 const point = (lead, rest, keepNext = false) => new Paragraph({
   numbering: { reference: 'pts', level: 0 },
-  spacing: sp(0, 56),
+  spacing: sp(0, 46),
   keepNext, keepLines: true,
   children: [
     new TextRun({ text: lead, font: BODY, size: 21, bold: true, color: INK }),
@@ -77,7 +77,7 @@ const splitTable = (rows) => new Table({
   ]})),
 });
 
-const callout = (label, text) => new Table({
+const callout = (label, lead, defs = []) => new Table({
   width: { size: TEXT_W, type: WidthType.DXA },
   columnWidths: [TEXT_W],
   borders: {
@@ -88,7 +88,16 @@ const callout = (label, text) => new Table({
   rows: [new TableRow({ cantSplit: true, children: [cell([
     new Paragraph({ spacing: sp(0, 60), children: [new TextRun({
       text: label.toUpperCase(), font: MONO, size: 14, color: AMBER, characterSpacing: 30 })] }),
-    new Paragraph({ children: [new TextRun({ text, font: BODY, size: 20, color: INK2 })] }),
+    new Paragraph({ spacing: sp(0, defs.length ? 70 : 0),
+      children: [new TextRun({ text: lead, font: BODY, size: 20, color: INK2 })] }),
+    ...defs.map(([term, rest], i) => new Paragraph({
+      spacing: sp(0, i < defs.length - 1 ? 50 : 0),
+      indent: { left: 200 },
+      children: [
+        new TextRun({ text: term, font: BODY, size: 20, bold: true, color: INK }),
+        new TextRun({ text: '  ' + rest, font: BODY, size: 20, color: INK2 }),
+      ],
+    })),
   ], TEXT_W, SURF)]})],
 });
 
@@ -107,10 +116,14 @@ k.push(new Paragraph({
 }));
 
 k.push(callout('Recommendation',
-  'Follow the same support path we used on FGame: the utility picker rig supports both camera animation types — Maya-exported CAS files and in-engine procedural sequences.'));
+  'We need support in the utility picker for both camera animation types — the same support path we used on FGame:',
+  [
+    ['CAS files —', 'camera animations authored in Maya and exported to engine.'],
+    ['Procedural sequences —', 'in-engine animated cameras, authored directly on the gameplay camera rig.'],
+  ]));
 
 k.push(secHead('What procedural sequences are'));
-k.push(para('Procedural sequences are in-engine animated cameras. A data asset lets designers animate 4–6 cameras in the gameplay camera rig, framing the syncaction from all four angles — back left, back right, front left, front right.'));
+k.push(para('A data asset lets designers animate 4–6 cameras in the gameplay camera rig, framing the syncaction from all four angles — back left, back right, front left, front right.'));
 k.push(para('Once that set exists, it covers roughly 80% of incoming syncaction animations. That one set is how FGame shipped a very large animation library with cinematic presentation from every angle, without hand-animating a camera for each one.', { after: 40 }));
 
 k.push(secHead('Why in-engine is the better default'));
