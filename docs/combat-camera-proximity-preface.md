@@ -25,10 +25,12 @@ whatever gameplay is currently active.**
 
 1. **Drive proximity from gameplay context, not a global default.** Last project we used
    gameplay tags, player abilities, and BP logic to tell the camera what the boom arm's
-   translate/composition should be. I want us to start building that layer now.
+   translate/composition should be. I want to start to define that layer now.
 2. **Evaluate the player's current ability set.** Can they sprint / mantle / vault right now?
    Then they need feet and navmesh visibility — go wide. Are those gated off for this scenario?
-   Nothing to read on the ground — come in tight and get the cinematic framing back.
+   Nothing to read on the ground — come in tight and get the cinematic framing back. We drove
+   this off gameplay tag logic before — **is there something equivalent on our player we can
+   query? Abilities?** That's the first thing I'd want to identify.
 3. **Give LDs a real override, through the same system.** For authored scenarios where the
    player deliberately doesn't have the traversal kit, designers should be able to request the
    tighter camera. But as a prioritized request into the resolver — not volumes scattered
@@ -44,6 +46,7 @@ meaningful state change, not one per ability activation.
 
 ## The ask
 
-Sign-off from cinematics and gameplay on two presets — a wide "traversal enabled" default and a
-tight "traversal restricted" preset — and a green light to start the context logic, rather than
-continuing to tune one global boom length that can't serve both cases.
+I'd like to land on our default traversal boom arm distance, along with what we called the
+"interior" boom arm distance — the tighter one, reserved for player walk-only move-sets. Once
+those two are agreed on, I'd like a green light to start defining the context logic, rather
+than continuing to tune one global boom length that can't serve both cases.
