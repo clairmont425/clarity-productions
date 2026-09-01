@@ -1,25 +1,49 @@
 # Camera Proximity — Side-by-Side Preface
 
-Same traversal sequence, same inputs, same geometry — the only variable is boom arm
-proximity. At our current default, those actions are near impossible to land: the player
-has no visibility on the navmesh below them, so they can't read their own trajectory or
-see where a jump lands.
+**What you're looking at:** the same traversal test cases run at two different boom arm
+proximities. These are two separate takes, so the inputs aren't frame-identical — treat it as
+an approximation of the same run, not a controlled A/B. The point comes through anyway: at our
+current default proximity, those traversal actions are near impossible to perform reliably.
 
-The underlying issue is that one proximity can't serve everything. Move the camera out and
-we lose intimacy and the cinematic framing. Bring it in and we lose the ground read, plus
-visibility on surroundings in dense areas like a street boxed in by skyscrapers. Cinematics
-will always want tighter, gameplay will always want wider, and both are right for their
-context.
+## The core problem
 
-So proximity needs to be dynamic — driven by what gameplay is actually active. My proposal:
-have the camera evaluate the player's current abilities (can they sprint / mantle / vault
-right now?) via gameplay tags and BP logic, the way we did it last project. Traversal
-available means wide; traversal gated off means we can come in tight and get the cinematic
-framing back. LDs get an override for authored scenarios, but as a request into that system,
-not volumes scattered everywhere defining proximity by hand.
+- **Tight camera kills the ground read.** The player has no visibility on the navmesh below
+  them, so they can't see their trajectory — where a jump starts, where it lands, or whether
+  there's anything under their feet to land on. They're committing to actions they can't see
+  the outcome of.
+- **Tight camera also hides the open world.** In dense areas — a street boxed in by
+  skyscrapers — it costs the player visibility on their surroundings and the routes through them.
+- **But wide costs us what tight buys.** Move the camera off the hero and we lose intimacy;
+  the player starts to feel detached and the framing gets less cinematic.
 
-One thing to avoid: per-ability cameras. We've tried it, and chained traversal turns into
-constant camera animation that costs the player the stable perspective they need.
+This is the same tension we hit every project: cinematics pushes for tighter FOV and a closer
+camera, gameplay pushes for a wider third person for visibility. Both are right for their
+context. **One proximity cannot serve everything, so it needs to be dynamic — driven by
+whatever gameplay is currently active.**
 
-**Ask:** sign-off from cinematics and gameplay on the two presets, and a green light to start
-the context logic instead of tuning one global boom length that can't serve both.
+## Proposed plan
+
+1. **Drive proximity from gameplay context, not a global default.** Last project we used
+   gameplay tags, player abilities, and BP logic to tell the camera what the boom arm's
+   translate/composition should be. I want us to start building that layer now.
+2. **Evaluate the player's current ability set.** Can they sprint / mantle / vault right now?
+   Then they need feet and navmesh visibility — go wide. Are those gated off for this scenario?
+   Nothing to read on the ground — come in tight and get the cinematic framing back.
+3. **Give LDs a real override, through the same system.** For authored scenarios where the
+   player deliberately doesn't have the traversal kit, designers should be able to request the
+   tighter camera. But as a prioritized request into the resolver — not volumes scattered
+   across the map as the mechanism. Hand-authored proximity will drift, leave holes, and make
+   the camera's behavior impossible to reason about.
+
+## What to avoid
+
+Per-ability cameras — a vault camera, a mantle camera. We've tried it and it doesn't hold up:
+chained traversal produces a constant stream of camera animation, and the player loses the
+stable perspective on their surroundings that traversal depends on. One damped blend per
+meaningful state change, not one per ability activation.
+
+## The ask
+
+Sign-off from cinematics and gameplay on two presets — a wide "traversal enabled" default and a
+tight "traversal restricted" preset — and a green light to start the context logic, rather than
+continuing to tune one global boom length that can't serve both cases.
