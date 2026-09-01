@@ -31,7 +31,7 @@ whatever gameplay is currently active.**
    Nothing to read on the ground — come in tight and get the cinematic framing back. We drove
    this off gameplay tag logic before — **is there something equivalent on our player we can
    query? Abilities?** That's the first thing I'd want to identify.
-3. **Give LDs a real override, through the same system.** For authored scenarios where the
+3. **Give Level Designers/Mission Designers a real override, through the same system.** For authored scenarios where the
    player deliberately doesn't have the traversal kit, designers should be able to request the
    tighter camera. But as a prioritized request into the resolver — not volumes scattered
    across the map as the mechanism. Hand-authored proximity will drift, leave holes, and make
