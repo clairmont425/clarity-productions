@@ -47,6 +47,10 @@ meaningful state change, not one per ability activation.
 ## The ask
 
 I'd like to land on our default traversal boom arm distance, along with what we called the
-"interior" boom arm distance — the tighter one, reserved for player walk-only move-sets. Once
-those two are agreed on, I'd like a green light to start defining the context logic, rather
-than continuing to tune one global boom length that can't serve both cases.
+"interior" boom arm distance — the tighter one, reserved for player walk-only move-sets. The
+default matters more than it looks: it's the value every override camera transitions from, so
+it sets the blend delta into finishers, the interior camera, and anything else we layer on. If
+the default keeps moving, every one of those transitions changes underneath us — so we need to
+define it and hold it constant. Once those two are agreed on, I'd like a green light to start
+defining the context logic, rather than continuing to tune one global boom length that can't
+serve both cases.
