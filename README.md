@@ -1,19 +1,14 @@
-# Clarity Productions — Studio Site
+# Clarity Productions website
 
-Single-page marketing site for **Clarity Productions** (cinematic AI video, affiliate-UGC,
-personal branding, AI consulting, web & branding — Irvine, CA).
+Marketing site for **Clarity Productions**, Irvine, CA: AI built into small businesses.
 
 - **Live site:** https://clairmont425.github.io/clarity-productions/
-- **Source:** `index.html` (self-contained — Google Fonts + Swiper CDN + inline CSS/JS, no build step)
+- Plain HTML, CSS and JavaScript with a local copy of three.js. No build step.
+- `index.html` is the page, `assets/scene.js` the 3D building, `assets/app.js` the page behavior.
 
-## Service categories
-Affiliate-UGC · Personal Branding · AI Video · Ad Scripts · Reference · AI Consulting · Branding · Web.
+The contact form sends through FormSubmit, and only from the live address.
 
-## Known follow-ups
-- **Contact form is a client-side mock** (`handleSubmit` shows "Message Sent ✓" but sends nothing).
-  Wire to Formspree/Netlify Forms — or rely on the displayed `mailto:`/`tel:` — before real use.
+The editable source is the `website/` folder of the `clairity-productions` project. To update the live
+site, copy that folder here, commit and push to `main`. GitHub Pages redeploys automatically.
 
-The canonical editable source lives in the `clairity-productions` project
-(`clarity-productions.html`); keep this `index.html` in sync when that changes.
-
-To update the live site: edit `index.html`, commit, and push to `main` — GitHub Pages redeploys automatically.
+The previous single-page site is commit `e656557`.
