@@ -6,80 +6,93 @@
 <title>Coffee Club sample</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="A working sample of a QR loyalty program by Clarity Productions.">
+<meta name="theme-color" content="#e2a52f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Montserrat:wght@500;600;700&display=swap">
 <style>
-:root { --ink: #1b1916; --cream: #f3ecdf; --gold: #e2b84f; --red: #cf3c23; --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif; }
+:root { --ink: #17130e; --cream: #f8eedb; --gold: #e2a52f; --red: #cf3c23; --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif; --out: cubic-bezier(.16, 1, .3, 1); --pop: cubic-bezier(.3, 1.7, .5, 1); }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; min-height: 100svh; background: var(--cream); color: var(--ink); color-scheme: light; font: 500 17px/1.5 Montserrat, "Segoe UI", sans-serif; }
-main { max-width: 460px; margin: auto; padding: 22px 18px 30px; }
-h1, h2 { font: 800 2.2rem/1 var(--head); text-transform: uppercase; margin: 0; }
-p { margin: .7rem 0 0; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; font-weight: 700; }
-.top span:last-child { font-size: 13px; padding: 5px 10px; background: var(--gold); }
-button, .btn { display: block; width: 100%; min-height: 56px; padding: 14px 20px; border: 0; border-radius: 0; background: var(--red); color: #fff; font: 700 17px/1.2 Montserrat, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+html { background: var(--gold); }
+body { margin: 0; color: var(--ink); color-scheme: light; font: 500 17px/1.5 Montserrat, "Segoe UI", sans-serif; overflow-x: hidden; }
+main { max-width: 500px; margin: auto; background: var(--gold); position: relative; }
+h1, h2 { font: 800 2.4rem/.92 var(--head); text-transform: uppercase; margin: 0; }
+p { margin: .6rem 0 0; }
+button, .btn { display: block; width: 100%; min-height: 58px; padding: 15px 20px; border: 0; border-radius: 0; background: var(--red); color: #fff; font: 700 17px/1.2 Montserrat, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: transform .3s var(--out); }
+button:active, .btn:active { transform: scale(.97); }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-label { display: block; font-weight: 700; margin-top: 18px; }
-input { display: block; width: 100%; min-height: 54px; margin-top: 8px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 600 18px/1.3 Montserrat, sans-serif; }
+label { display: block; font-weight: 700; margin-top: 16px; }
+input { display: block; width: 100%; min-height: 54px; margin: 7px 0 10px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 0; background: #fffaf0; color: var(--ink); font: 600 18px/1.3 Montserrat, sans-serif; }
+.film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px; font-weight: 700; font-size: 14px; } .top span { background: var(--ink); color: var(--cream); padding: 5px 10px; }
+.rise { display: block; overflow: hidden; padding-top: .06em; } .rise i { display: block; font-style: normal; animation: rise .9s var(--out) both; } .rise + .rise i { animation-delay: .1s; }
+@keyframes rise { from { transform: translateY(105%) rotate(4deg); } }
 
-/* the club sign from the 3D cafe, now in your hand */
-.sign { background: var(--ink); color: var(--cream); padding: 26px 20px 0; margin-bottom: 18px; overflow: hidden; }
-.sign h1 { color: var(--gold); font-size: clamp(3.1rem, 16vw, 4.4rem); text-align: center; }
-.sign .hi { text-align: center; margin: .5rem 0 0; }
-.dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 24px; padding: 0; list-style: none; }
-.dots li { aspect-ratio: 1; border: 3px solid #8d877c; border-radius: 50%; display: grid; place-items: center; }
-.dots svg { width: 100%; height: 100%; margin: -3px; transform: scale(0); }
-.dots .on svg { transform: scale(1.09); }
-.dots .new svg { animation: stamp .5s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes stamp { from { transform: scale(2.4) rotate(-25deg); opacity: 0; } to { transform: scale(1.09); opacity: 1; } }
-.meter { margin: 24px 0; } .meter b { display: block; font: 800 4rem/1 var(--head); text-align: center; font-variant-numeric: tabular-nums; }
-.bar { height: 26px; margin-top: 14px; border: 3px solid #8d877c; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-.band { margin: 0 -20px; padding: 13px 16px; background: var(--red); color: #fff; font: 800 1.75rem/1.05 var(--head); text-transform: uppercase; text-align: center; }
-.won .band { background: var(--gold); color: var(--ink); }
-.won .band { animation: win .6s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes win { from { transform: scale(.7); } }
-.row { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; border: 2px solid var(--ink); }
-.row button { min-height: 48px; padding: 8px; background: none; color: var(--ink); font-size: 15px; } .row button[aria-pressed=true] { background: var(--ink); color: #fff; }
-.owner { margin-top: 26px; padding-top: 20px; border-top: 2px solid; }
-.owner h2 { font-size: 1.7rem; }
-dl { display: grid; grid-template-columns: 1fr auto; margin: 12px 0 0; } dt, dd { margin: 0; padding: 10px 0; border-bottom: 1px solid #1b191633; } dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.pitch { margin-top: 30px; padding: 24px 20px; background: var(--gold); } .pitch .btn { margin-top: 18px; background: var(--ink); }
-.small { font-size: 14px; } .plain { background: none; color: var(--ink); min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: .25em; }
-dialog { width: min(92vw, 400px); padding: 24px 22px; border: 0; background: var(--cream); color: var(--ink); } dialog::backdrop { background: #1b1916cc; }
-dialog button { margin-top: 18px; } dialog .plain { margin-top: 6px; } #err { color: #a32a14; font-weight: 700; min-height: 1.5em; }
+#hero { height: min(177.8vw, 889px); -webkit-mask: linear-gradient(#000 82%, #0000); mask: linear-gradient(#000 82%, #0000); }
+#join { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: min(98vw, 53svh) 20px 24px; }
+#join h1 { font-size: clamp(4.4rem, 23vw, 7.2rem); line-height: .82; }
+#join .deal { font-weight: 700; font-size: 1.1rem; }
+
+#club { position: relative; padding: min(56vw, 290px) 14px 26px; }
+#board { position: relative; background: var(--ink); color: var(--cream); padding: 20px 16px 0; box-shadow: 0 26px 50px -18px #5c3500b0; transform-style: preserve-3d; }
+#board h1 { color: var(--gold); font-size: clamp(2.9rem, 14vw, 4.2rem); } .hi { margin: 4px 0 0; font-weight: 600; }
+.dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 20px; padding: 0; list-style: none; }
+.dots li { position: relative; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #26201a; box-shadow: inset 0 5px 10px #000a, inset 0 -2px 2px #ffffff14; font: 800 1.7rem/1 var(--head); color: #a99b85; }
+.dots .on { background: none; box-shadow: none; } .dots img { width: 112%; max-width: none; display: block; filter: drop-shadow(0 8px 8px #000a); }
+.meter { margin: 18px 0 22px; } .meter b { display: block; font: 800 clamp(4.6rem, 23vw, 6.6rem)/.9 var(--head); font-variant-numeric: tabular-nums; }
+.pipe { height: 34px; margin-top: 16px; background: #26201a; box-shadow: inset 0 5px 10px #000a; overflow: hidden; } .pipe i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(115deg, #f7c653 0 22px, var(--gold) 22px 44px); background-size: 48.5px 100%; animation: flow 1s linear infinite; transition: width 1s var(--out); } @keyframes flow { to { background-position-x: 48.5px; } }
+#band { margin: 0 -16px; padding: 14px 16px 12px; background: var(--red); color: #fff; font: 800 1.75rem/1 var(--head); text-transform: uppercase; }
+#act { margin-top: 10px; background: var(--ink); min-height: 64px; font-size: 18px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; border: 2px solid var(--ink); } .row button { min-height: 48px; padding: 8px; background: none; color: var(--ink); font-size: 15px; } .row button[aria-pressed=true] { background: var(--ink); color: #fff; }
+
+/* the reward takes over the screen */
+#prize { position: relative; display: none; height: min(76svh, 720px); margin: calc(-1 * min(56vw, 290px)) -14px 0; background: #0c0a08; overflow: hidden; z-index: 4; }
+#prize .film { object-position: 50% 42%; } #prize p { position: absolute; inset: auto 0 0; margin: 0; padding: 60px 16px 14px; background: linear-gradient(#0c0a0800, #0c0a08d9 60%); color: var(--gold); font: 800 clamp(5rem, 27vw, 8.4rem)/.8 var(--head); text-transform: uppercase; }
+#prize i { display: inline-block; font-style: normal; animation: drop .7s var(--pop) both; animation-delay: calc(.8s + var(--i) * .045s); } @keyframes drop { from { transform: translateY(-160%) rotate(-16deg); opacity: 0; } }
+.won #prize { display: block; } .won #board { padding: 0 16px; box-shadow: none; } .won #board > :not(#band) { display: none; } .won #board { margin: 0 -14px; } .won #band { background: var(--ink); color: var(--cream); } .won #act { background: var(--red); }
+
+.owner { margin-top: 30px; } dl { display: grid; grid-template-columns: 1fr auto; margin: 12px 0 0; border-top: 2px solid; } dt, dd { margin: 0; padding: 11px 0; border-bottom: 1px solid #17130e55; font-weight: 600; } dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.pitch { padding: 34px 20px 30px; background: var(--ink); color: var(--cream); } .pitch h2 { color: var(--gold); font-size: clamp(2.8rem, 13vw, 3.8rem); } .pitch .btn { margin-top: 20px; } .pitch :focus-visible { outline-color: var(--cream); }
+.small { font-size: 14px; } .plain { background: none; color: var(--ink); min-height: 46px; font-size: 15px; text-decoration: underline; text-underline-offset: .25em; }
+dialog { width: min(92vw, 400px); padding: 24px 22px 14px; border: 0; background: var(--cream); color: var(--ink); } dialog::backdrop { background: #17130ed9; } dialog[open] { animation: pop .45s var(--out); } @keyframes pop { from { transform: translateY(40px) scale(.94); opacity: 0; } }
+dialog button { margin-top: 10px; } dialog .plain { margin-top: 2px; } #err { color: #a32a14; font-weight: 700; min-height: 1.5em; margin: 0; }
+.bit { position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; } .ring { position: absolute; inset: 0; border: 5px solid var(--gold); border-radius: 50%; pointer-events: none; }
+@media (min-width: 700px) { html { background: var(--ink); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><span>Your Coffee Shop</span><span>Working sample</span></div>
+  <video class="film" id="hero" poster="../media/loy_hero.jpg" muted loop playsinline aria-hidden="true"><source src="../media/loy_hero.mp4" type="video/mp4"></video>
 
   <section id="join">
-    <div class="sign"><h1>Coffee Club</h1><p class="hi">Join in a few seconds. No app to install.</p><ul class="dots" aria-hidden="true"></ul><div class="band">8 visits, 1 free coffee</div></div>
-    <form id="joinForm"><label for="name">First name<input id="name" autocomplete="given-name" maxlength="24" required></label><p></p><button>Join the club</button></form>
+    <h1><span class="rise"><i>Coffee</i></span><span class="rise"><i>Club</i></span></h1>
+    <p class="deal">8 visits, 1 free coffee. No app to install.</p>
+    <form id="joinForm"><label for="name">First name<input id="name" autocomplete="given-name" maxlength="24" required></label><button>Join the club</button></form>
   </section>
 
   <section id="club" hidden>
-    <div class="sign" id="sign">
+    <div id="prize"><video class="film" id="win" poster="../media/loy_win.jpg" muted playsinline preload="none" aria-hidden="true"><source src="../media/loy_win.mp4" type="video/mp4"></video><p id="prizeText" aria-hidden="true"></p></div>
+    <div id="board">
       <h1>Coffee Club</h1><p class="hi" id="hi"></p>
       <ul class="dots" id="dots" aria-hidden="true"></ul>
-      <div class="meter" id="meter"><b id="amount"></b><div class="bar" aria-hidden="true"><i id="fill"></i></div></div>
-      <div class="band" id="band" role="status"></div>
+      <div class="meter" id="meter"><b id="amount"></b><div class="pipe" aria-hidden="true"><i id="fill"></i></div></div>
+      <div id="band" role="status"></div>
     </div>
     <button id="act" type="button"></button>
     <div class="row" role="group" aria-label="How rewards are earned"><button type="button" data-mode="visits">Count visits</button><button type="button" data-mode="dollars">Count dollars</button></div>
     <div class="owner"><h2>What the shop sees</h2><dl id="stats"></dl></div>
     <button class="plain" id="reset" type="button">Start the sample over</button>
   </section>
+  <div class="top"><span>Your Coffee Shop</span><span>Sample</span></div>
 
   <section class="pitch">
     <h2>Want this for your shop?</h2>
     <p>Yours would carry your name, your colors and the reward you choose.</p>
     <a class="btn" href="../#contact">Talk to Clarity Productions</a>
+    <p class="small">This is a sample. What you type stays on this phone and isn't sent anywhere.</p>
   </section>
-  <p class="small">This is a sample. What you type stays on this phone and isn't sent anywhere.</p>
 </main>
 
 <dialog id="staff" aria-labelledby="staffTitle">
@@ -96,29 +109,47 @@ dialog button { margin-top: 18px; } dialog .plain { margin-top: 6px; } #err { co
 <script>
 {
   const $ = (id) => document.getElementById(id), KEY = 'clarity-loyalty-sample', VISITS = 8, GOAL = 5000; // money is kept in cents
-  const fresh = () => ({ name: '', mode: 'visits', visits: 0, cents: 0, allVisits: 0, allCents: 0, used: 0 });
-  let s = fresh(), added = -1;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), fresh = () => ({ name: '', mode: 'visits', visits: 0, cents: 0, allVisits: 0, allCents: 0, used: 0 });
+  let s = fresh(), shown = false;
   try { s = { ...s, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* storage blocked: the sample still works until the page closes */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* same */ } };
-  const cup = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#e2492f"/><path d="M27 34h38v26a11 11 0 0 1-11 11H38a11 11 0 0 1-11-11z" fill="#f3ecdf"/><path d="M66 41h4a9 9 0 0 1 0 18h-4" fill="none" stroke="#f3ecdf" stroke-width="6"/></svg>';
   const money = (c) => '$' + (c / 100).toFixed(2), won = () => (s.mode === 'visits' ? s.visits >= VISITS : s.cents >= GOAL);
-  const dots = (n, fresh1) => Array.from({ length: VISITS }, (_, i) => `<li class="${i < n ? 'on' : ''}${i === fresh1 ? ' new' : ''}">${cup}</li>`).join('');
+  const play = (v) => { if (!still.matches) v.play().catch(() => {}); };
+  const letters = (t) => { let i = 0; $('prizeText').replaceChildren(...t.split(' ').flatMap((w, k) => [...(k ? [document.createElement('br')] : []), ...[...w].map((ch) => { const e = document.createElement('i'); e.style.setProperty('--i', i++); e.textContent = ch; return e; })])); };
   const draw = () => {
     const v = s.mode === 'visits', w = won();
     $('join').hidden = !!s.name; $('club').hidden = !s.name; if (!s.name) return;
     $('hi').textContent = `Hi ${s.name}`;
-    $('dots').hidden = !v; $('meter').hidden = v; $('dots').innerHTML = dots(Math.min(s.visits, VISITS), added); added = -1;
+    $('dots').hidden = !v; $('meter').hidden = v;
+    $('dots').innerHTML = Array.from({ length: VISITS }, (_, i) => (i < s.visits ? '<li class="on"><img src="../media/stamp.webp" alt=""></li>' : `<li>${i + 1}</li>`)).join('');
     $('amount').textContent = money(s.cents); $('fill').style.width = Math.min(100, (s.cents / GOAL) * 100) + '%';
     const left = VISITS - s.visits;
     $('band').textContent = w ? (v ? 'Free coffee earned!' : '$5 off earned!') : v ? `${left} more ${left === 1 ? 'visit' : 'visits'} to a free coffee` : `${money(GOAL - s.cents)} to go for $5 off`;
-    $('sign').classList.toggle('won', w);
+    $('club').classList.toggle('won', w);
+    if (w && !shown) { letters(v ? 'Free coffee' : '$5 off'); $('win').currentTime = 0; play($('win')); } else if (!w) $('win').pause();
+    shown = w; if (v ? left <= 3 : s.cents > GOAL / 2) $('win').preload = 'auto';
     $('act').textContent = w ? 'Use my reward' : v ? "Add today's visit" : 'Add a purchase';
     document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === s.mode));
     $('stats').innerHTML = [['Visits counted', s.allVisits], ['Dollars counted', money(s.allCents)], ['Rewards used', s.used]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   };
-  $('join').querySelector('.dots').innerHTML = dots(0);
-  $('joinForm').onsubmit = (e) => { e.preventDefault(); const n = $('name').value.trim(); if (!n) return $('name').focus(); s.name = n; save(); draw(); scrollTo(0, 0); $('act').focus({ preventScroll: true }); };
-  document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { s.mode = b.dataset.mode; save(); draw(); }; });
+  // the token drops from above the glass, hits the card, and the card takes the blow
+  const stamp = (el) => {
+    if (still.matches || !el) return; const T = 430, img = el.querySelector('img');
+    img.animate([{ transform: 'translateY(-60vh) scale(4.5) rotateY(540deg) rotate(-50deg)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'scale(.82)', offset: .82 }, { transform: 'none' }], { duration: T + 130, easing: 'cubic-bezier(.5, 0, .9, .6)' });
+    el.style.zIndex = 6;
+    setTimeout(() => {
+      const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, ring = document.createElement('span'); ring.className = 'ring'; el.append(ring);
+      ring.animate([{ transform: 'scale(.7)', opacity: 1 }, { transform: 'scale(3.4)', opacity: 0, borderWidth: '1px' }], { duration: 650, easing: 'cubic-bezier(.16, 1, .3, 1)' }).onfinish = () => ring.remove();
+      const side = (x / innerWidth - .5) * 14; $('board').animate([{ transform: 'none' }, { transform: `perspective(700px) translateY(12px) rotateX(-7deg) rotateY(${side}deg)`, offset: .18 }, { transform: `perspective(700px) translateY(-4px) rotateX(2deg) rotateY(${-side / 3}deg)`, offset: .55 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
+      if (navigator.vibrate) navigator.vibrate(25);
+      for (let i = 0; i < 22; i++) {
+        const d = document.createElement('span'), z = 6 + Math.random() * 13, a = Math.random() * 6.283, r = 70 + Math.random() * 170, coin = i % 3 === 0; d.className = 'bit'; d.style.cssText = `width:${z}px;height:${coin ? z * .5 : z}px;background:${coin ? '#f8eedb' : i % 3 === 1 ? '#f0b93a' : '#4a2410'};border-radius:${coin ? 0 : '50%'}`; document.body.append(d);
+        d.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + Math.cos(a) * r}px, ${y + Math.sin(a) * r - 50}px) rotate(300deg)`, offset: .5, easing: 'ease-in' }, { transform: `translate(${x + Math.cos(a) * r * 1.25}px, ${y + Math.sin(a) * r + 190}px) rotate(620deg) scale(.3)`, opacity: 0 }], { duration: 750 + Math.random() * 400, easing: 'cubic-bezier(.1, .8, .4, 1)' }).onfinish = () => d.remove();
+      }
+    }, T * .98);
+  };
+  $('joinForm').onsubmit = (e) => { e.preventDefault(); const n = $('name').value.trim(); if (!n) return $('name').focus(); s.name = n; save(); draw(); scrollTo(0, 0); if (!still.matches) $('board').animate([{ transform: 'perspective(900px) translateY(90vh) rotateX(-50deg)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16, 1, .3, 1)' }); $('act').focus({ preventScroll: true }); };
+  document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { s.mode = b.dataset.mode; shown = false; save(); draw(); }; });
   $('act').onclick = () => {
     const pay = s.mode === 'dollars' && !won();
     $('staffTitle').textContent = won() ? 'Use this reward' : pay ? 'Add a purchase' : 'Add a visit';
@@ -126,18 +157,18 @@ dialog button { margin-top: 18px; } dialog .plain { margin-top: 6px; } #err { co
   };
   $('close').onclick = () => $('staff').close();
   $('staffForm').onsubmit = (e) => {
-    e.preventDefault(); let cents = 0; const w = won();
+    e.preventDefault(); let cents = 0, hit = -1; const w = won();
     if (s.mode === 'dollars' && !w) {
       const t = $('spend').value.trim().replace(/^\$/, ''); cents = /^\d{1,4}(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : 0;
       if (!cents) { $('err').textContent = 'Enter the purchase total, like 12.50.'; return $('spend').focus(); }
     }
     if ($('code').value.trim() !== '1234') { $('err').textContent = 'That code is wrong. This sample uses 1234.'; return $('code').focus(); }
     if (w) { s.used++; if (s.mode === 'visits') s.visits = 0; else s.cents -= GOAL; }
-    else { s.allVisits++; if (s.mode === 'visits') { added = s.visits; s.visits++; } else { s.cents += cents; s.allCents += cents; } }
-    save(); $('staff').close(); draw(); scrollTo({ top: 0, behavior: 'smooth' });
+    else { s.allVisits++; if (s.mode === 'visits') hit = s.visits++; else { s.cents += cents; s.allCents += cents; } }
+    save(); $('staff').close(); scrollTo(0, 0); draw(); if (hit >= 0 && !won()) stamp($('dots').children[hit]);
   };
-  $('reset').onclick = () => { s = fresh(); save(); $('name').value = ''; draw(); scrollTo(0, 0); };
-  draw();
+  $('reset').onclick = () => { s = fresh(); shown = false; save(); $('name').value = ''; draw(); scrollTo(0, 0); };
+  draw(); play($('hero'));
 }
 </script>
 </body>
