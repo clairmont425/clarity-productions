@@ -118,8 +118,8 @@
   pick(0);
 
   // ---------- contact ----------
-  // Only the published site sends. FormSubmit forwards to Nico's inbox after a one-time confirmation email.
-  const LIVE_HOSTS = ['clairmont425.github.io'], INBOX = 'Clairmont425@gmail.com';
+  // Only the published site sends. Web3Forms forwards to Nico's inbox; its key is meant to be public.
+  const LIVE_HOSTS = ['ai.clairmontmedia.com', 'clairmont425.github.io'], INBOX = 'Clairmont425@gmail.com', KEY = '2516bf94-812d-4d25-9faf-cd9f5f2adf04';
   const form = $('ask'), note = $('f-note'), send = form.querySelector('button');
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -129,7 +129,7 @@
     if (!LIVE_HOSTS.includes(location.hostname)) { note.textContent = 'This is a preview, so nothing was sent.'; return; }
     send.disabled = true; note.textContent = 'Sending…';
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + INBOX, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), _subject: 'Clarity website inquiry' }) });
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), _honey: undefined, access_key: KEY, subject: 'Clarity website inquiry', from_name: 'Clarity website' }) });
       const d = await r.json(); if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
       form.reset(); note.textContent = 'Sent. Nico will reply by email.';
     } catch (err) { note.textContent = `That didn't send. Please email ${INBOX} or call (425) 299-0029.`; }
